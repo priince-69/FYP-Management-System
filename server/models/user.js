@@ -26,7 +26,7 @@ const userSchema = new mongoose.Schema({
   role: {
     type: String,
     default: "Student",
-    enum: ["Student", "Teacher", "Admin"],
+    enum: ["student", "teacher", "admin"],
   },
    resetPasswordToken: String,
    resetPasswordExpire: Date,
@@ -96,4 +96,4 @@ userSchema.methods.getResetPasswordToken = function () {
 }
 
 
-export const User = mongoose.model("User", userSchema);
+export const User = mongoose.model("User", userSchema); 

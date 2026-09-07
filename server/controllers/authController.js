@@ -12,12 +12,12 @@ export const registerUser = asyncHandler(async (req, res, next) => {
     const { name, email, password, role } = req.body;
 
     if (!name || !email || !password || !role) {
-        return next(new ErrorHandler("Please provide all required fields", 400));
+        return next(new ErrorHandler(400, "Please provide all required fields"))
     }
 
     let user = await  User.findOne({ email });
     if (user) {
-        return next(new ErrorHandler("User already exists", 400));
+        return next(new ErrorHandler(400, "User already exists"))
     }
 
     user =  new User({
@@ -38,17 +38,18 @@ export const loginUser = asyncHandler(async (req, res, next) => {
     if (!email || !password || !role) {
         return next(new ErrorHandler(400, "Please provide email, password and role"));
     }
-
+    
     const user = await User.findOne({ email, role }).select("+password");
+    
 
     if (!user) {
-        return next(new ErrorHandler("Invalid email, password or role", 401));
+        return next(new ErrorHandler(401, "Invalid email, password or role"));
     }
 
     const isPasswordMatched = await user.comparePassword(password);
 
     if (!isPasswordMatched) {
-        return next(new ErrorHandler("Invalid email or password", 401));
+        return next(new ErrorHandler(401, "Invalid email or password"));
     }
 
     generateToken(user, 200, "Login successful", res);
