@@ -1,0 +1,52 @@
+import {User} from "../models/user.js"
+
+
+export const createUser = async (userData)=>{
+  
+    try {
+        const user = new User(userData)
+        return await user.save()
+    } catch (error) {
+        throw new Error(`Error creating user: ${error.message}`)
+    }
+    
+}
+
+export const updateUser = async (id, updatedData)=>{
+    try {
+        const user = await User.findByIdAndUpdate(id, updatedData, {new:true, runValidators:true}).select('-password');
+        return user;
+    } catch (error) {
+        throw new Error(`Error updating user: ${error.message}`)
+    }
+}
+
+export const getUserById = async (id)=>{
+    try {
+        const user = await User.findById(id).select('-password -resetPasswordToken -resetPasswordExpire');
+        return user;
+    } catch (error) {
+        throw new Error(`Error getting user by id: ${error.message}`)
+    }
+}
+
+export const deleteUser = async (id)=>{
+    
+        const user = await User.findById(id);
+        if(!user){
+            throw new Error("User not found");
+        }
+      return await user.deleteOne();
+     
+}
+
+ export const getAllUsers = async () => {
+  const query = { role: { $ne: "admin" } };
+
+  const users = await User.find(query)
+    .select("-password -resetPasswordToken -resetPasswordExpire")
+    .sort({ createdAt: -1 });
+
+  return users;
+};
+ 

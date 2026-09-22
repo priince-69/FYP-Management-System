@@ -3,7 +3,7 @@ import { useEffect } from "react";
 
 // Auth Pages
 import LoginPage from "./pages/auth/LoginPage";
-import ForgotPasswordPage from "./pages/auth/ForgotPassword";
+import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 
 // Dashboard Layouts
@@ -42,6 +42,28 @@ const App = () => {
     dispatch(getUserProfile());
   }, [dispatch]);
 
+  const ProtectedRoute = ({ children, allowedRoles }) => {
+    if (!authUser) {
+      return <Navigate to="login" replace />;
+    }
+
+    if (
+      allowedRoles?.length &&
+      authUser?.role &&
+      !allowedRoles.includes(authUser.role)
+    ) {
+      const redirectPath =
+        authUser.role === "admin"
+          ? "/admin"
+          : authUser.role === "teacher"
+            ? "/teacher"
+            : "/student";
+
+      return <Navigate to={redirectPath} replace />;
+    }
+    return children;
+  };
+
   if (isCheckingAuth && !authUser) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -55,12 +77,28 @@ const App = () => {
       <Routes>
         {/* Auth Routes */}
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/student" element={<StudentDashboard />} />
-        <Route path="/teacher" element={<TeacherDashboard />} />
+        {/* Admin Routes  */}
+
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <DashboardLayout userRole={"admin"} />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<AdminDashboard />} />
+
+          <Route path="students" element={<ManageStudents />} />
+          <Route path="teachers" element={<ManageTeachers />} />
+
+          <Route path="assign-supervisor" element={<AssignSupervisor />} />
+          <Route path="deadlines" element={<DeadlinesPage />} />
+          <Route path="projects" element={<ProjectsPage />} />
+        </Route>
       </Routes>
       <ToastContainer theme="dark" />
     </BrowserRouter>

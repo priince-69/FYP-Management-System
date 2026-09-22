@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    default: "Student",
+    default: "student",
     enum: ["student", "teacher", "admin"],
   },
    resetPasswordToken: String,

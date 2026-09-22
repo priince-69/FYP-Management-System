@@ -6,7 +6,7 @@ const Sidebar = ({ open, setOpen, userRole }) => {
 
   const getNavigationItems = () => {
     switch (userRole) {
-      case "Student":
+      case "student":
         return [
           { name: "Home", path: "/student", icon: "home" },
           {
@@ -27,7 +27,7 @@ const Sidebar = ({ open, setOpen, userRole }) => {
             icon: "bell",
           },
         ];
-      case "Teacher":
+      case "teacher":
         return [
           { name: "Home", path: "/teacher", icon: "home" },
           {
@@ -42,7 +42,7 @@ const Sidebar = ({ open, setOpen, userRole }) => {
           },
           { name: "Files", path: "/teacher/files", icon: "folder" },
         ];
-      case "Admin":
+      case "admin":
         return [
           { name: "Home", path: "/admin", icon: "home" },
           { name: "Manage Students", path: "/admin/students", icon: "users" },
@@ -437,7 +437,7 @@ const Sidebar = ({ open, setOpen, userRole }) => {
             `}
                   onClick={() => setOpen(false)}
                 >
-                  <div className="flex-shrink-0">
+                  <div className="shrink-0">
                     {getIcon(item.icon, isActive)}
                   </div>
                   <span className="ml-3 font-medium">{item.name}</span>
