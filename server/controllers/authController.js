@@ -77,7 +77,8 @@ export const getUserProfile = asyncHandler(async (req, res, next) => {
 
 
 export const forgotPassword = asyncHandler(async (req, res, next) => {
-    const user = await User.findOne({ email: req.body.email });
+    const {email} = req.body
+    const user = await User.findOne({ email });
     
     if (!user) {
         return next(new ErrorHandler(404, "User not found with this email"));
@@ -85,7 +86,7 @@ export const forgotPassword = asyncHandler(async (req, res, next) => {
     const resetToken = user.getResetPasswordToken();
 
     await user.save({ validateBeforeSave: false });
-    const resetPasswordUrl = `${process.env.FRONTEND_URI}/reset-password?token=${resetToken}`;
+    const resetPasswordUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
 
     const message = generateForgotPasswordEmailTemplate(resetPasswordUrl);
 

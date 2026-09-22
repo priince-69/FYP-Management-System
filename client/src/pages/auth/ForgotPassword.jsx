@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { KeyRound, Loader } from "lucide-react";
 import { forgotPassword } from "../../store/slices/authSlice";
 
-const ForgotPasswordPage = () => {
+const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [isSubmitted, setIsSubmitted] = useState("");
   const [error, setError] = useState("");
@@ -28,7 +28,7 @@ const ForgotPasswordPage = () => {
     setError("");
 
     try {
-      await dispatch(forgotPassword({email})).unwrap();
+      await dispatch(forgotPassword(email)).unwrap();
       setIsSubmitted(true);
     } catch (error) {
       setError(error || "Failed to send reset link. Please try again");
@@ -140,7 +140,7 @@ const ForgotPasswordPage = () => {
                   placeholder="Enter your email"
                   disabled={isRequestingForToken}
                 />
-                {errors && <p className="text-sm text-red-600 mt-1">{error}</p>}
+                {error && <p className="text-sm text-red-600 mt-1">{error}</p>}
               </div>
 
               {/* Submit Button  */}
@@ -174,4 +174,4 @@ const ForgotPasswordPage = () => {
   );
 };
 
-export default ForgotPasswordPage;
+export default ForgotPassword;
