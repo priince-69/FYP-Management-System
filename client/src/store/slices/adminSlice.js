@@ -1,12 +1,12 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../lib/axios";
 import { toast } from "react-toastify";
- 
-export const createStudent = createAsyncThunk("createStudent", async(data, thunkAPI)=>{
+
+export const createStudent = createAsyncThunk("createStudent", async (data, thunkAPI) => {
   try {
-    const res = await axiosInstance.post("/admin/create-student",data);
+    const res = await axiosInstance.post("/admin/create-student", data);
     toast.success(res.data.message || "Student created successfully");
-    return  res.data.data.user;
+    return res.data.data.user;
 
   } catch (error) {
     toast.error(
@@ -16,11 +16,11 @@ export const createStudent = createAsyncThunk("createStudent", async(data, thunk
   }
 })
 
-export const  updateStudent = createAsyncThunk("updateStudent", async({id, data}, thunkAPI)=>{
+export const updateStudent = createAsyncThunk("updateStudent", async ({ id, data }, thunkAPI) => {
   try {
-    const res = await axiosInstance.put(`/admin/update-student/${id}`,data);
+    const res = await axiosInstance.put(`/admin/update-student/${id}`, data);
     toast.success(res.data.message || "Student updated successfully");
-    return  res.data.data.user;
+    return res.data.data.user;
 
   } catch (error) {
     toast.error(
@@ -30,7 +30,7 @@ export const  updateStudent = createAsyncThunk("updateStudent", async({id, data}
   }
 })
 
-export const deleteStudent = createAsyncThunk("deleteStudent", async(id, thunkAPI)=>{
+export const deleteStudent = createAsyncThunk("deleteStudent", async (id, thunkAPI) => {
   try {
     const res = await axiosInstance.delete(`/admin/delete-student/${id}`);
     toast.success(res.data.message || "Student deleted successfully");
@@ -44,11 +44,11 @@ export const deleteStudent = createAsyncThunk("deleteStudent", async(id, thunkAP
   }
 })
 
-export const createTeacher = createAsyncThunk("createTeacher", async(data, thunkAPI)=>{
+export const createTeacher = createAsyncThunk("createTeacher", async (data, thunkAPI) => {
   try {
-    const res = await axiosInstance.post("/admin/create-teacher",data);
+    const res = await axiosInstance.post("/admin/create-teacher", data);
     toast.success(res.data.message || " Teacher created successfully");
-    return  res.data.data.user;
+    return res.data.data.user;
 
   } catch (error) {
     toast.error(
@@ -58,11 +58,11 @@ export const createTeacher = createAsyncThunk("createTeacher", async(data, thunk
   }
 })
 
-export const updateTeacher = createAsyncThunk("updateTeacher", async({id, data}, thunkAPI)=>{
+export const updateTeacher = createAsyncThunk("updateTeacher", async ({ id, data }, thunkAPI) => {
   try {
-    const res = await axiosInstance.put(`/admin/update-teacher/${id}`,data);
+    const res = await axiosInstance.put(`/admin/update-teacher/${id}`, data);
     toast.success(res.data.message || "Teacher updated successfully");
-    return  res.data.data.user;
+    return res.data.data.user;
 
   } catch (error) {
     toast.error(
@@ -72,7 +72,7 @@ export const updateTeacher = createAsyncThunk("updateTeacher", async({id, data},
   }
 })
 
-export const deleteTeacher = createAsyncThunk("deleteTeacher", async(id, thunkAPI)=>{
+export const deleteTeacher = createAsyncThunk("deleteTeacher", async (id, thunkAPI) => {
   try {
     const res = await axiosInstance.delete(`/admin/delete-teacher/${id}`);
     toast.success(res.data.message || "Teacher deleted successfully");
@@ -89,7 +89,7 @@ export const deleteTeacher = createAsyncThunk("deleteTeacher", async(id, thunkAP
 
 
 
-export const getAllUsers = createAsyncThunk("getAllUsers", async(_, thunkAPI)=>{
+export const getAllUsers = createAsyncThunk("getAllUsers", async (_, thunkAPI) => {
   try {
     const res = await axiosInstance.get(`/admin/users`);
     return res.data.data.users;
@@ -118,125 +118,103 @@ const adminSlice = createSlice({
   },
   reducers: {},
   extraReducers: (builder) => {
-  // ================= CREATE STUDENT =================
-  builder
-    .addCase(createStudent.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    })
-    .addCase(createStudent.fulfilled, (state, action) => {
-      state.loading = false;
-      state.students.push(action.payload);
-    })
-    .addCase(createStudent.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload;
-    })
+    // ================= CREATE STUDENT =================
+    builder
+      .addCase(createStudent.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(createStudent.fulfilled, (state, action) => {
+        state.loading = false;
 
-    // ================= UPDATE STUDENT =================
-    .addCase(updateStudent.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    })
-    .addCase(updateStudent.fulfilled, (state, action) => {
-      state.loading = false;
+        state.users.push(action.payload);
+      })
+      .addCase(createStudent.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
 
-      const index = state.students.findIndex(
-        (student) => student._id === action.payload._id
-      );
+      // ================= UPDATE STUDENT =================
+      .addCase(updateStudent.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateStudent.fulfilled, (state, action) => {
+        state.loading = false;
 
-      if (index !== -1) {
-        state.students[index] = action.payload;
-      }
-    })
-    .addCase(updateStudent.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload;
-    })
+        const index = state.users.findIndex(
+          (user) => user._id === action.payload._id
+        );
 
-    // ================= DELETE STUDENT =================
-    .addCase(deleteStudent.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    })
-    .addCase(deleteStudent.fulfilled, (state, action) => {
-      state.loading = false;
+        if (index !== -1) {
+          state.users[index] = action.payload;
+        }
+      })
 
-      state.students = state.students.filter(
-        (student) => student._id !== action.payload
-      );
-    })
-    .addCase(deleteStudent.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload;
-    })
+      .addCase(updateStudent.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
 
-    // ================= CREATE TEACHER =================
-    .addCase(createTeacher.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    })
-    .addCase(createTeacher.fulfilled, (state, action) => {
-      state.loading = false;
-      state.teachers.push(action.payload);
-    })
-    .addCase(createTeacher.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload;
-    })
+      // ================= DELETE STUDENT =================
+      .addCase(deleteStudent.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(deleteStudent.fulfilled, (state, action) => {
+        state.loading = false;
 
-    // ================= UPDATE TEACHER =================
-    .addCase(updateTeacher.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    })
-    .addCase(updateTeacher.fulfilled, (state, action) => {
-      state.loading = false;
+        state.users = state.users.filter(
+          (user) => user._id !== action.payload
+        );
+      })
+      .addCase(deleteStudent.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
 
-      const index = state.teachers.findIndex(
-        (teacher) => teacher._id === action.payload._id
-      );
+   // ================= CREATE TEACHER =================
+.addCase(createTeacher.fulfilled, (state, action) => {
+  state.loading = false;
+  state.users.push(action.payload);
+})
 
-      if (index !== -1) {
-        state.teachers[index] = action.payload;
-      }
-    })
-    .addCase(updateTeacher.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload;
-    })
+// ================= UPDATE TEACHER =================
+.addCase(updateTeacher.fulfilled, (state, action) => {
+  state.loading = false;
 
-    // ================= DELETE TEACHER =================
-    .addCase(deleteTeacher.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    })
-    .addCase(deleteTeacher.fulfilled, (state, action) => {
-      state.loading = false;
+  const index = state.users.findIndex(
+    (user) => user._id === action.payload._id
+  );
 
-      state.teachers = state.teachers.filter(
-        (teacher) => teacher._id !== action.payload
-      );
-    })
-    .addCase(deleteTeacher.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload;
-    })
+  if (index !== -1) {
+    state.users[index] = action.payload;
+  }
+})
 
-    // ================= GET ALL USERS =================
-    .addCase(getAllUsers.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    })
-    .addCase(getAllUsers.fulfilled, (state, action) => {
-      state.loading = false;
-      state.users = action.payload;
-    })
-    .addCase(getAllUsers.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload;
-    });
-},
+// ================= DELETE TEACHER =================
+.addCase(deleteTeacher.fulfilled, (state, action) => {
+  state.loading = false;
+
+  state.users = state.users.filter(
+    (user) => user._id !== action.payload
+  );
+})
+
+      // ================= GET ALL USERS =================
+      .addCase(getAllUsers.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getAllUsers.fulfilled, (state, action) => {
+        state.loading = false;
+        state.users = action.payload;
+      })
+      .addCase(getAllUsers.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      });
+  },
 });
 
 export default adminSlice.reducer;

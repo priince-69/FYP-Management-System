@@ -6,8 +6,9 @@ import {
   getAllUsers,
   updateStudent,
 } from "../../store/slices/adminSlice";
-import { CheckCircle, Plus, TriangleAlert, User } from "lucide-react";
+import { AlertTriangle, CheckCircle, Plus, TriangleAlert, User, X } from "lucide-react";
 import { toggleStudentModal } from "../../store/slices/popupSlice";
+import AddStudent from "../../components/modal/AddStudent";
 
 const ManageStudents = () => {
   const { users, projects } = useSelector((state) => state.admin);
@@ -27,10 +28,7 @@ const ManageStudents = () => {
 
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    dispatch(getAllUsers());
-  }, []);
-
+  
   const students = useMemo(() => {
     const studentUsers = (Array.isArray(users) ? users : []).filter(
       (u) => u.role?.toLowerCase() === "student",
@@ -83,9 +81,7 @@ const ManageStudents = () => {
 
     if (editingStudent) {
       dispatch(updateStudent({ id: editingStudent._id, data: formData }));
-    } else {
-      dispatch(createStudent(formData));
-    }
+    }  
     handleCloseModal();
   };
 
@@ -271,11 +267,7 @@ const ManageStudents = () => {
                             {student.email}
                           </div>
 
-                          {student.studentId && (
-                            <div className="text-xs text-slate-400">
-                              ID: {student.studentId}
-                            </div>
-                          )}
+                          
                         </div>
                       </td>
 
@@ -345,10 +337,141 @@ const ManageStudents = () => {
             )}
           </div>
 
+          {/* Edit Student Modal  */}
+          {showModal && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+              <div className="bg-white rounded-lg p-6 w-full max-w-sm mx-4">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="text-lg font-semibold text-slate-900">
+                    Edit Student
+                  </h3>
+                  <button
+                    onClick={handleCloseModal}
+                    className="text-slate-400 hover:to-slate-600"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
 
-        {/* Edit Student Modal  */}
-            
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={(e) =>
+                        setFormData({ ...formData, name: e.target.value })
+                      }
+                      className="input-field w-full py-1 border-b border-slate-600 focus:outline-none"
+                    />
+                  </div>
 
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={formData.email}
+                      onChange={(e) =>
+                        setFormData({ ...formData, email: e.target.value })
+                      }
+                      className="input-field w-full py-1 border-b border-slate-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Department
+                    </label>
+
+                    <select
+                      className="input-field w-full py-1 border-b border-slate-600 focus:outline-none"
+                      required
+                      value={formData.department}
+                      onChange={(e) =>
+                        setFormData({ ...formData, department: e.target.value })
+                      }
+                    >
+                      <option value="Computer Application">
+                        Computer Application
+                      </option>
+                      <option value="Computer Science">Computer Science</option>
+                      <option value=" Cyber Security">Cyber Security</option>
+                      <option value=" AI ML">AI ML</option>
+                      <option value="Software Engineering">
+                        Software Engineering
+                      </option>
+                      <option value="Information Technology">
+                        Information Technology
+                      </option>
+                      <option value=" Data Science">Data Science</option>
+                      <option value="Electrical Engineering">
+                        Electrical Engineering
+                      </option>
+                      <option value="Mechanical Engineering">
+                        Mechanical Engineering
+                      </option>
+                      <option value="Civil Engineering">
+                        Civil Engineering
+                      </option>
+                      <option value="Business Administration">
+                        Business Administration
+                      </option>
+                      <option value="Economics">Economics</option>
+                      <option value="Psychology">Psychology</option>
+                    </select>
+                  </div>
+
+                  <div className="flex justify-end space-x-3 pt-4">
+                    <button
+                      type="button"
+                      onClick={handleCloseModal}
+                      className="btn-danger"
+                    >
+                      Cancel
+                    </button>
+                    <button type="submit" className="btn-primary">
+                      Update Student
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {showDeleteModal && studentToDelete && (
+            <div className="fixed inset-0 bg-black/50  flex items-center justify-center z-50">
+              <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4 shadow-xl">
+                  <div className="flex items-center mb-4">
+                    <div className="shrink-0  w-10 h-10 mx-auto flex items-center justify-center rounded-full bg-red-100">
+                      <AlertTriangle className="w-6 h-6 text-red-600"/>
+                    </div>
+                  </div>
+
+                  <div className="text-center">
+                    <h3 className="text-lg font-medium text-slate-900 mb-2">Delete Student</h3>
+                    <p className="text-sm text-slate-500 mb-4">Are you sure you want to delete {" "}
+                      <span>{studentToDelete.name}? This action cannot be undone</span>
+                    </p>
+
+                    <div className="flex justify-center space-x-3">
+                      <button onClick={cancelDelete} className="btn-secondary">Cancel</button>
+                      <button onClick={confirmDelete} className="btn-danger">Delete</button>
+                    </div>
+
+
+                  </div>
+              </div>
+            </div>
+          )}
+
+          {
+            isCreateStudentModalOpen && <AddStudent/>
+          }
         </div>
       </div>
     </>
