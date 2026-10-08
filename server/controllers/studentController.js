@@ -7,26 +7,46 @@ import * as projectServices from "../services/projectServices.js"
 
 
 
-export const getStudentProject = asyncHandler(async (req, res, next) => {
+// export const getStudentProject = asyncHandler(async (req, res, next) => {
+//     const studentId = req.user._id;
+
+//     const project = await projectServices.getProjectByStudent(studentId);
+
+//     if (!project) {
+
+//         return res.status(200).json({
+//             success: true,
+//             data: { project: null },
+//             message: "No project found for this student"
+//         })
+//     }
+//     return res.status(200).json({
+//         success: true,
+//         data: { project },
+//         message: "Project retrieved successfully"
+//     })
+
+// })
+
+export const getStudentProject = asyncHandler(
+  async (req, res, next) => {
     const studentId = req.user._id;
 
-    const project = await projectServices.getProjectByStudent(studentId);
+    const project = await projectServices.getProjectByStudent(
+      studentId
+    );
 
-    if (!project) {
-
-        return res.status(200).json({
-            success: true,
-            data: { project: null },
-            message: "No project found for this student"
-        })
-    }
     return res.status(200).json({
-        success: true,
-        data: { project },
-        message: "Project retrieved successfully"
-    })
-
-})
+      success: true,
+      data: {
+        project: project || null,
+      },
+      message: project
+        ? "Project retrieved successfully"
+        : "No project found",
+    });
+  }
+);
 
 export const submitProposal = asyncHandler(async (req, res, next) => {
   const studentId = req.user._id;

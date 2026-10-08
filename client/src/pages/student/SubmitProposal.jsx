@@ -101,12 +101,19 @@
 // };
 // export default SubmitProposal;
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import { submitProjectProposal } from "../../store/slices/studentSlice";
+import {
+  submitProjectProposal,
+  getStudentProject,
+} from "../../store/slices/studentSlice";
 
 const SubmitProposal = () => {
   const dispatch = useDispatch();
+
+  useEffect(() => {
+  dispatch(getStudentProject());
+}, [dispatch]);
 
   const [proposalData, setProposalData] = useState({
     title: "",

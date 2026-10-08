@@ -49,6 +49,25 @@ export const submitProjectProposal = createAsyncThunk(
   }
 );
 
+export const getStudentProject = createAsyncThunk(
+  "student/getStudentProject",
+
+  async (_, thunkAPI) => {
+    try {
+      const response = await axiosInstance.get(
+        "/student/project"
+      );
+
+      return response.data.data.project;
+    } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        "Failed to fetch student project";
+
+      return thunkAPI.rejectWithValue(message);
+    }
+  }
+);
 
 const studentSlice = createSlice({
   name: "student",
@@ -61,9 +80,27 @@ const studentSlice = createSlice({
     deadlines: [],
     feedback: [],
     status: null,
+    isProjectLoading: false,
+    projectError: null,
   },
   reducers: {},
-  extraReducers: (builder) => { },
+  extraReducers: (builder) => {
+    builder
+  .addCase(getStudentProject.pending, (state) => {
+    state.isProjectLoading = true;
+    state.projectError = null;
+  })
+
+  .addCase(getStudentProject.fulfilled, (state, action) => {
+    state.isProjectLoading = false;
+    state.project = action.payload;
+  })
+
+  .addCase(getStudentProject.rejected, (state, action) => {
+    state.isProjectLoading = false;
+    state.projectError = action.payload;
+  });
+   },
 });
 
 export default studentSlice.reducer;
