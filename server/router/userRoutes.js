@@ -3,6 +3,7 @@ import multer from "multer";
 import { registerUser, loginUser, logoutUser, getUserProfile, forgotPassword, resetPassword} from "../controllers/authController.js";
 import { isAuthenticated } from "../middlewares/authMiddleware.js";
 
+
 const router = express.Router();
 
 router.post("/register", registerUser);

@@ -3,6 +3,8 @@ import ErrorHandler from "../middlewares/error.js"
 import { User } from "../models/user.js"
 import * as userServices from "../services/userServices.js"
 import * as projectServices from "../services/projectServices.js"
+import * as requestServices from "../services/requestServices.js"
+import * as notificationServices from "../services/notificationServices.js"
 
 
 
@@ -152,4 +154,47 @@ export const getSupervisor = asyncHandler(async (req, res, next) => {
    })   
   
 })
+
+export const requestSupervisor = asyncHandler(async (req, res, next) => {
+    const {teacherId} = req.body;
+    const studentId = req.user._id;
+
+    const student = await User.findById(studentId);
+    if (student.supervisor) {
+        return next(new ErrorHandler(400, "You already have a supervisor assigned."));
+    }
+    const supervisor = await User.findById(teacherId);
+    if (!supervisor || supervisor.role !== "Teacher") {
+        return next(new ErrorHandler(404, "Supervisor not found."));
+    }
+
+    // if (supervisor.maxStudents && supervisor.students.length >= supervisor.maxStudents) {
+    //     return next(new ErrorHandler(400, "This supervisor has reached the maximum number of students."));
+    // }
+    if (supervisor.maxStudents === supervisor.assignedStudents.length) {
+        return next(new ErrorHandler(400, "This supervisor has reached the maximum number of students."));
+    }
+
+    const requestData = {
+        student: studentId,
+        supervisor: teacherId,
+        message,
+    }
+    const request = await  requestService.createRequest(requestData);
+
+    await notificationService.notifyUser(
+        teacherId,
+        `${student.name} has requested ${supervisor.name} to be their supervisor.`,
+        "request",
+        `/teacher/requests`,
+        "medium"
+    );
+   res.status(201).json({
+    success:true,
+    data:{request},
+    message:"Supervisor request submitted successfully",
+   })
+
+})
+
 
