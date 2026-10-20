@@ -1,7 +1,10 @@
 import express from "express";
 
 import {
+  downloadFile,
   getAvailableSupervisors,
+  getDashboardStats,
+  getFeedback,
   getStudentProject,
   getSupervisor,
   requestSupervisor,
@@ -64,5 +67,28 @@ router.post(
   isAuthorized("student"),
   requestSupervisor,
 );
+
+router.get(
+  "/feedback/:projectId",
+  isAuthenticated,
+  isAuthorized("student"),
+  getFeedback,
+);
+
+router.get(
+  "/fetch-dashboard-stats",
+  isAuthenticated,
+  isAuthorized("student"),
+  getDashboardStats,
+);
+
+
+router.get(
+  "/download/:projectId/:fileId",
+  isAuthenticated,
+  isAuthorized("student"),
+  downloadFile,
+);
+
 
 export default router;

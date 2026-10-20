@@ -77,17 +77,42 @@ export const fetchProject = createAsyncThunk(
   },
 );
 
+// export const getSupervisor = createAsyncThunk(
+//   "student/getSupervisors",
+//   async (_, thunkAPI) => {
+//     try {
+//       const res = await axiosInstance.get("/student/supervisors");
+//       return res.data.data?.supervisors;
+//     } catch (error) {
+//       toast.error(error.response.data.message || "Failed to fetch supervisors");
+//       return thunkAPI.rejectWithValue(error.response.data.message);
+//     }
+//   },
+// );
+
+
+
 export const getSupervisor = createAsyncThunk(
   "student/getSupervisor",
   async (_, thunkAPI) => {
     try {
-      const res = await axiosInstance.get("/student/supervisor");
-      return res.data.data?.supervisor;
+      const res = await axiosInstance.get("/student/supervisors");
+
+      console.log("Current supervisor API response:", res.data);
+
+      return res.data.data?.supervisor ?? null;
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to fetch supervisor");
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to fetch supervisor";
+
+      console.error("Fetch supervisor error:", error);
+      toast.error(message);
+
+      return thunkAPI.rejectWithValue(message);
     }
-  },
+  }
 );
 
 export const fetchAllSupervisor = createAsyncThunk(
@@ -144,6 +169,53 @@ export const uploadFiles = createAsyncThunk(
   },
 );
 
+export const fetchDashboardStats = createAsyncThunk(
+  "fetchDashboardStats",
+  async (_, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get("/student/fetch-dashboard-stats");
+      return res.data.data || res.data;
+    } catch (error) {
+      toast.error(error.response.data.message || "Failed to fetch dashboard stats");
+      return thunkAPI.rejectWithValue(error.response.data.message);
+
+    }
+  },
+);
+
+
+
+export const  getFeedback = createAsyncThunk(
+  "getFeedback",
+  async (projectId, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get(`/student/feedback/${projectId}`);
+      return res.data.data?.feedback || res.data.data || res.data;
+    } catch (error) {
+      toast.error(error.response.data.message || "Failed to fetch feedback");
+      return thunkAPI.rejectWithValue(error.response.data.message);
+    }
+  },
+);
+
+
+export const downloadFile = createAsyncThunk(
+  "downloadFile",
+  async ({projectId, fileId}, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get(`/student/download/${projectId}/${fileId}`,
+        {
+          responseType: "blob",
+        }
+      );
+       return {blob: res.data, projectId, fileId};
+    }catch (error) {
+      toast.error(error.response?.data?.message || "Failed to download file");
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
+    }
+  },
+);
+
 const studentSlice = createSlice({
   name: "student",
   initialState: {
@@ -195,7 +267,17 @@ const studentSlice = createSlice({
       .addCase(uploadFiles.fulfilled, (state, action) => {
         const newFiles = action.payload?.project?.files || action.payload || [];
         state.files = [...state.files, ...newFiles];
-      });
+      })
+
+      .addCase(fetchDashboardStats.fulfilled, (state, action) => {
+        state.dashboardStats = action.payload || [];
+      })
+
+      .addCase(getFeedback.fulfilled, (state, action) => {
+        state.feedback = action.payload || [];
+      })
+      
+      
   },
 });
 

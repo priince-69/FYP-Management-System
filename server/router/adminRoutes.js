@@ -6,7 +6,8 @@ import {
     createTeacher,
     updateTeacher,
     deleteTeacher,
-    getAllUsers
+    getAllUsers,
+    getAllProjects
 } from "../controllers/adminController.js";
 import { isAuthenticated, isAuthorized } from "../middlewares/authMiddleware.js";
 
@@ -22,6 +23,9 @@ router.post("/create-teacher", isAuthenticated, isAuthorized("admin"), createTea
 
 router.put("/update-teacher/:id", isAuthenticated, isAuthorized("admin"), updateTeacher);
 router.delete("/delete-teacher/:id", isAuthenticated, isAuthorized("admin"), deleteTeacher);
+
+
+router.get("/projects",isAuthenticated,isAuthorized("admin"),getAllProjects)
 
 router.get("/users",isAuthenticated,isAuthorized("admin"),getAllUsers)
 export default router;

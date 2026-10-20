@@ -103,6 +103,16 @@ export const getAllUsers = createAsyncThunk("getAllUsers", async (_, thunkAPI) =
 })
 
 
+export const getAllProjects = createAsyncThunk("getAllProjects", async (_, thunkAPI) => {
+  try {
+    const res = await axiosInstance.get(`/admin/projects`);
+    return res.data.data.projects;
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Failed to fetch projects");
+    return thunkAPI.rejectWithValue(error.response?.data?.message);
+  }
+})
+
 
 
 const adminSlice = createSlice({
@@ -211,6 +221,20 @@ const adminSlice = createSlice({
         state.users = action.payload;
       })
       .addCase(getAllUsers.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      
+      // ================= GET ALL PROJECTS =================
+      .addCase(getAllProjects.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getAllProjects.fulfilled, (state, action) => {
+        state.loading = false;
+        state.projects = action.payload;
+      })
+      .addCase(getAllProjects.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
