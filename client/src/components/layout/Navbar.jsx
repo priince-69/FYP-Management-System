@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import {logout} from "../../store/slices/authSlice"
+import { logout } from "../../store/slices/authSlice";
 
 const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -10,11 +10,11 @@ const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const handleLogout = ()=>{
-    dispatch(logout()).then(()=>{
-      navigate("/login")
-    })
-  }
+  const handleLogout = () => {
+    dispatch(logout()).then(() => {
+      navigate("/login");
+    });
+  };
 
   const getInitials = (name) => {
     return (
@@ -126,13 +126,13 @@ const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
 
               {/* Profile dropdown menu */}
               {profileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-slate-200 z-50">
+                <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1rem)] bg-white rounded-lg shadow-lg border border-slate-200 z-50">
                   <div className="p-2">
                     <div className="px-3 py-2 border-b border-slate-200">
                       <p className="text-sm font-medium text-slate-800">
                         {authUser?.name}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 break-all">
                         {authUser?.email}
                       </p>
                       <p className="text-xs text-blue-600 capitalize font-medium mt-1">
