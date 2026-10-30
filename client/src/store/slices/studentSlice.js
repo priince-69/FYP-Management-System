@@ -115,20 +115,47 @@ export const getSupervisor = createAsyncThunk(
   }
 );
 
+// export const fetchAllSupervisor = createAsyncThunk(
+//   "student/fetchAllSupervisor",
+//   async (_, thunkAPI) => {
+//     try {
+//       const res = await axiosInstance.get("/student/fetch-supervisors");
+//       return res.data.data?.supervisors;
+//     } catch (error) {
+//       toast.error(
+//         error.response.data.message || "Failed to fetch available supervisor",
+//       );
+//       return thunkAPI.rejectWithValue(error.response.data.message);
+//     }
+//   },
+// );
+
+
 export const fetchAllSupervisor = createAsyncThunk(
   "student/fetchAllSupervisor",
   async (_, thunkAPI) => {
     try {
-      const res = await axiosInstance.get("/student/fetch-supervisors");
-      return res.data.data?.supervisors;
-    } catch (error) {
-      toast.error(
-        error.response.data.message || "Failed to fetch available supervisor",
+      const res = await axiosInstance.get(
+        "/student/fetch-supervisors"
       );
-      return thunkAPI.rejectWithValue(error.response.data.message);
+
+      const supervisors = res.data.data?.supervisors;
+
+      return Array.isArray(supervisors) ? supervisors : [];
+    } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to fetch available supervisors";
+
+      toast.error(message);
+
+      return thunkAPI.rejectWithValue(message);
     }
-  },
+  }
 );
+
+
 
 export const requestSupervisor = createAsyncThunk(
   "student/requestSupervisor",

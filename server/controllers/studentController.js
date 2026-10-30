@@ -89,7 +89,7 @@ export const submitProposal = asyncHandler(async (req, res, next) => {
     );
   }
 
-  if(existingProject.status  === "rejected") {
+  if(existingProject?.status  === "rejected") {
     await Project.findByIdAndDelete(existingProject._id);
   }
 
@@ -112,7 +112,34 @@ export const submitProposal = asyncHandler(async (req, res, next) => {
   });
 });
 
+export const checkSupervisorAssigned = asyncHandler(
+  async (req, res, next) => {
+    const { projectId } = req.params;
+    const studentId = req.user._id;
 
+    const project = await Project.findById(projectId);
+
+    if (!project || project.student.toString() !== studentId.toString()) {
+      return next(
+        new ErrorHandler(
+          403,
+          "Project not found or you are not authorized to upload files."
+        )
+      );
+    }
+
+    if (!project.supervisor) {
+      return next(
+        new ErrorHandler(
+          403,
+          "Not authorized to upload files to this project. Please wait until a supervisor is assigned."
+        )
+      );
+    }
+
+    next();
+  }
+);
 
  
 export const uploadFiles = asyncHandler(async (req, res, next) => {
@@ -138,16 +165,36 @@ export const uploadFiles = asyncHandler(async (req, res, next) => {
 })
 
 
-export const getAvailableSupervisors = asyncHandler(async (req, res, next) => {
+// export const getAvailableSupervisors = asyncHandler(async (req, res, next) => {
 
-    const supervisors = await User.find({ role: "Teacher" }).select("name email department expertise").lean();
+//     const supervisors = await User.find({ role: "Teacher" }).select("name email department expertise").lean();
 
-    res.status(200).json({
-        success: true,
-        data: { supervisors },
-        message: "Available supervisors retrieved successfully"
+//     res.status(200).json({
+//         success: true,
+//         data: { supervisors },
+//         message: "Available supervisors retrieved successfully"
+//     })
+// })
+
+
+
+export const getAvailableSupervisors = asyncHandler(
+  async (req, res) => {
+    const supervisors = await User.find({
+      role: { $regex: /^teacher$/i },
     })
-})
+      .select("name email department expertise")
+      .sort({ name: 1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      data: { supervisors },
+      message: "Available supervisors retrieved successfully",
+    });
+  }
+);
+
 
 export const getSupervisor = asyncHandler(async (req, res, next) => {
     const studentId = req.user._id;

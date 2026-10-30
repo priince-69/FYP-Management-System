@@ -26,8 +26,8 @@ const [uploadError, setUploadError] = useState("");
     e.target.value = "";
   };
 
-  const handleUpload = (e) => {
-    const activeProject = project;
+  // const handleUpload = (e) => {
+  //   const activeProject = project;
 
     // if(!activeProject){
     //   const action = dispatch(fetchProject())
@@ -36,12 +36,45 @@ const [uploadError, setUploadError] = useState("");
     //   }
     // }
 
-    if (selectedFiles.length === 0) return;
+  //   if (selectedFiles.length === 0) return;
 
-    dispatch(uploadFiles({ projectId: project?._id, files: selectedFiles }));
+  //   dispatch(uploadFiles({ projectId: project?._id, files: selectedFiles }));
+  //   setSelectedFiles([]);
+  // };
+
+
+  const handleUpload = async () => {
+  if (selectedFiles.length === 0) {
+    toast.warning("Please select at least one file.");
+    return;
+  }
+
+  if (!project?._id) {
+    toast.error("Project not found. Please refresh and try again.");
+    return;
+  }
+
+  if (!project.supervisor) {
+    toast.error(
+      "Not authorized to upload files to this project. Please wait until a supervisor is assigned."
+    );
+    return;
+  }
+
+  try {
+    await dispatch(
+      uploadFiles({
+        projectId: project._id,
+        files: selectedFiles,
+      })
+    ).unwrap();
+
     setSelectedFiles([]);
-  };
-
+  } catch (error) {
+    // The Redux thunk already displays the server error.
+    console.error("Upload failed:", error);
+  }
+};
 
   
 // const handleUpload = async () => {

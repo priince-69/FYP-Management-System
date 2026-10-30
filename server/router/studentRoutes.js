@@ -10,6 +10,7 @@ import {
   requestSupervisor,
   submitProposal,
   uploadFiles,
+  checkSupervisorAssigned,
 } from "../controllers/studentController.js";
 
 import multer from "multer";
@@ -36,13 +37,23 @@ router.post(
   submitProposal,
 );
 
+// router.post(
+//   "/upload/:projectId",
+//   isAuthenticated,
+//   isAuthorized("student"),
+//   upload.array("files", 10),
+//   handleUploadError,
+//   uploadFiles,
+// );
+
 router.post(
   "/upload/:projectId",
   isAuthenticated,
   isAuthorized("student"),
+  checkSupervisorAssigned, // Check before processing uploaded files
   upload.array("files", 10),
   handleUploadError,
-  uploadFiles,
+  uploadFiles
 );
 
 router.get(
