@@ -237,7 +237,7 @@ const SupervisorPage = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+            {/* <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
               {supervisors &&
                 supervisors.map((sup) => {
                   <div
@@ -290,7 +290,92 @@ const SupervisorPage = () => {
                     </button>
                   </div>;
                 })}
-            </div>
+            </div> */}
+
+            
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+  {Array.isArray(supervisors) && supervisors.length > 0 ? (
+    supervisors.map((sup) => (
+      <div
+        key={sup._id}
+        className="border border-slate-200 rounded-lg p-4 hover:shadow-md transition-shadow"
+      >
+
+        {/* <div className="flex items-center space-x-3 mb-3">
+          <div className="w-12 h-12 bg-slate-300 rounded-full flex items-center justify-center">
+            <span className="text-sm font-bold text-slate-600">
+              {sup.name || "Anonymous"}
+            </span>
+          </div>
+
+          <div className="flex-1">
+            <h4 className="font-medium text-slate-800">
+              {sup.name || "Unnamed supervisor"}
+            </h4>
+            <p className="text-sm text-slate-600">
+              {sup.department || "Department not specified"}
+            </p>
+          </div>
+
+
+        </div> */}
+
+        <div className="flex min-w-0 items-center gap-4 mb-3">
+  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-300 text-sm font-bold text-slate-600">
+    {sup.name?.charAt(0).toUpperCase() || "A"}
+  </div>
+
+  <div className="min-w-0 flex-1">
+    <h4 className="break-words font-medium text-slate-800">
+      {sup.name || "Unnamed supervisor"}
+    </h4>
+
+    <p className="break-words text-sm text-slate-600">
+      {sup.department || "Department not specified"}
+    </p>
+  </div>
+</div>
+
+
+        <div className="space-y-2 mb-4">
+          <div>
+            <label className="text-xs font-medium text-slate-500">
+              Email
+            </label>
+            <p className="text-sm text-slate-700">
+              {sup.email || "-"}
+            </p>
+          </div>
+
+          <div>
+            <label className="text-xs font-medium text-slate-500">
+              Expertise
+            </label>
+            <p className="text-sm text-slate-700">
+              {Array.isArray(sup.expertise)
+                ? sup.expertise.join(", ") || "-"
+                : sup.expertise || "-"}
+            </p>
+          </div>
+        </div>
+
+        <button
+          onClick={() => handleOpenRequest(sup)}
+          className="btn-primary w-full"
+        >
+          Request Supervisor
+        </button>
+      </div>
+    ))
+  ) : (
+    <p className="col-span-full py-6 text-center text-slate-500">
+      No supervisors are available right now.
+    </p>
+  )}
+</div>
+
+
+
           </div>
         )}
 
