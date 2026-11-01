@@ -39,12 +39,23 @@ const ManageStudents = () => {
         (p) => p.student === student._id,
       );
 
-      return {
-        ...student,
-        projectTitle: studentProject?.title || null,
-        supervisor: studentProject?.supervisor || null,
-        projectStatus: studentProject?.title || null,
-      };
+      // return {
+      //   ...student,
+      //   projectTitle: studentProject?.title || null,
+      //   supervisor: studentProject?.supervisor || null,
+      //   projectStatus: studentProject?.title || null,
+      // };
+
+  return {
+  ...student,
+  projectTitle: studentProject?.title || null,
+
+  // Prefer the supervisor assigned in the User document
+  supervisor: student.supervisor || studentProject?.supervisor || null,
+
+  projectStatus: studentProject?.status || null,
+};
+
     });
   }, [users, projects]);
 

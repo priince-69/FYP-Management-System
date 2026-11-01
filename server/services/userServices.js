@@ -40,13 +40,24 @@ export const deleteUser = async (id)=>{
      
 }
 
- export const getAllUsers = async () => {
+//  export const getAllUsers = async () => {
+//   const query = { role: { $ne: "admin" } };
+
+//   const users = await User.find(query)
+//     .select("-password -resetPasswordToken -resetPasswordExpire")
+//     .sort({ createdAt: -1 });
+
+//   return users;
+// };
+ 
+
+export const getAllUsers = async () => {
   const query = { role: { $ne: "admin" } };
 
   const users = await User.find(query)
     .select("-password -resetPasswordToken -resetPasswordExpire")
+    .populate("supervisor", "name email")
     .sort({ createdAt: -1 });
 
   return users;
 };
- 
