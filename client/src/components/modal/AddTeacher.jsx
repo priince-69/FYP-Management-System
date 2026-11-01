@@ -9,27 +9,45 @@ import { X } from "lucide-react";
 
 const AddTeacher = () => {
   const dispatch = useDispatch();
+  // const [formData, setFormData] = useState({
+  //   name: "",
+  //   email: "",
+  //   department: "",
+  //   password: "",
+  //   expertise: "",
+  //   maxStudents: 1,
+  // });
+
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    department: "",
-    password: "",
-    expertise: "",
-    maxStudents: 1,
-  });
+  name: "",
+  email: "",
+  department: "Computer Application",
+  password: "",
+  expertise: "Artificial Intelligence",
+  maxStudents: 1,
+});
 
   const handleCreateTeacher = (e) => {
     e.preventDefault();
     dispatch(createTeacher(formData));
 
+    // setFormData({
+    //   name: "",
+    //   email: "",
+    //   department: "",
+    //   password: "",
+    //   expertise: "",
+    //   maxStudents: 1,
+    // });
+
     setFormData({
-      name: "",
-      email: "",
-      department: "",
-      password: "",
-      expertise: "",
-      maxStudents: 1,
-    });
+  name: "",
+  email: "",
+  department: "Computer Application",
+  password: "",
+  expertise: "Artificial Intelligence",
+  maxStudents: 1,
+});
     dispatch(toggleTeacherModal());
   };
 
