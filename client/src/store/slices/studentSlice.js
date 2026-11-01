@@ -174,27 +174,58 @@ export const requestSupervisor = createAsyncThunk(
 );
 
 
+// export const uploadFiles = createAsyncThunk(
+//   "student/uploadFiles",
+//   async (data, thunkAPI) => {
+//     try {
+//        const form = new FormData();
+//        for(const file of files) form.append("files", file);
+//        const res = await axiosInstance.post(`/student/upload/${projectId}`, form, {
+//         headers:{
+//           "Content-Type" : "multipart/form-data",
+//         }
+//        })
+//        toast.success(res.data.message || "Files uploaded successfully")
+//        return res.data.data.project || res.data;
+//     } catch (error) {
+//       toast.error(
+//         error.response.data.message || "Failed to upload files",
+//       );
+//       return thunkAPI.rejectWithValue(error.response.data.message);
+//     }
+//   },
+// );
+
+
+
 export const uploadFiles = createAsyncThunk(
   "student/uploadFiles",
-  async (data, thunkAPI) => {
+  async ({ projectId, files }, thunkAPI) => {
     try {
-       const form = new FormData();
-       for(const file of files) form.append("files", file);
-       const res = await axiosInstance.post(`/student/upload/${projectId}`, form, {
-        headers:{
-          "Content-Type" : "multipart/form-data",
-        }
-       })
-       toast.success(res.data.message || "Files uploaded successfully")
-       return res.data.data.project || res.data;
-    } catch (error) {
-      toast.error(
-        error.response.data.message || "Failed to upload files",
+      const form = new FormData();
+
+      files.forEach((file) => {
+        form.append("files", file);
+      });
+
+      const res = await axiosInstance.post(
+        `/student/upload/${projectId}`,
+        form
       );
-      return thunkAPI.rejectWithValue(error.response.data.message);
+
+      return res.data?.data?.project ?? res.data?.data ?? res.data;
+    } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to upload files";
+
+      return thunkAPI.rejectWithValue(message);
     }
-  },
+  }
 );
+
+
 
 export const fetchDashboardStats = createAsyncThunk(
   "fetchDashboardStats",
@@ -279,9 +310,12 @@ const studentSlice = createSlice({
         state.project = action.payload?.project || action.payload;
       })
 
-      .addCase(fetchProject.fulfilled, (state, action) => {
-        state.project = action.payload?.project || action.payload || null;
-      })
+   .addCase(fetchProject.fulfilled, (state, action) => {
+  const project = action.payload?.project || action.payload || null;
+
+  state.project = project;
+  state.files = project?.files || [];
+})
 
       .addCase(getSupervisor.fulfilled, (state, action) => {
         state.supervisor = action.payload?.supervisor || action.payload || null;
@@ -290,11 +324,11 @@ const studentSlice = createSlice({
       .addCase(fetchAllSupervisor.fulfilled, (state, action) => {
         state.supervisors = action.payload?.supervisors || action.payload || [];
       })
-
+      
       .addCase(uploadFiles.fulfilled, (state, action) => {
-        const newFiles = action.payload?.project?.files || action.payload || [];
-        state.files = [...state.files, ...newFiles];
-      })
+  state.project = action.payload;
+  state.files = action.payload?.files || [];
+})
 
       .addCase(fetchDashboardStats.fulfilled, (state, action) => {
         state.dashboardStats = action.payload || [];

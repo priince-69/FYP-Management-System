@@ -112,23 +112,56 @@ export const submitProposal = asyncHandler(async (req, res, next) => {
   });
 });
 
+// export const checkSupervisorAssigned = asyncHandler(
+//   async (req, res, next) => {
+//     const { projectId } = req.params;
+//     const studentId = req.user._id;
+
+//     const project = await Project.findById(projectId);
+
+//     if (!project || project.student.toString() !== studentId.toString()) {
+//       return next(
+//         new ErrorHandler(
+//           403,
+//           "Project not found or you are not authorized to upload files."
+//         )
+//       );
+//     }
+
+//     if (!project.supervisor) {
+//       return next(
+//         new ErrorHandler(
+//           403,
+//           "Not authorized to upload files to this project. Please wait until a supervisor is assigned."
+//         )
+//       );
+//     }
+
+//     next();
+//   }
+// );
+
 export const checkSupervisorAssigned = asyncHandler(
   async (req, res, next) => {
-    const { projectId } = req.params;
-    const studentId = req.user._id;
+    const project = await Project.findById(req.params.projectId);
 
-    const project = await Project.findById(projectId);
-
-    if (!project || project.student.toString() !== studentId.toString()) {
+    if (!project) {
       return next(
-        new ErrorHandler(
-          403,
-          "Project not found or you are not authorized to upload files."
-        )
+        new ErrorHandler(404, "Project not found")
       );
     }
 
-    if (!project.supervisor) {
+    if (project.student.toString() !== req.user._id.toString()) {
+      return next(
+        new ErrorHandler(403, "Unauthorized project access")
+      );
+    }
+
+    // Check supervisor assignment from User model
+    const student = await User.findById(req.user._id)
+      .select("supervisor");
+
+    if (!student?.supervisor) {
       return next(
         new ErrorHandler(
           403,
@@ -141,14 +174,18 @@ export const checkSupervisorAssigned = asyncHandler(
   }
 );
 
- 
 export const uploadFiles = asyncHandler(async (req, res, next) => {
     const { projectId } = req.params;
     const studentId = req.user._id;
     const project = await projectServices.getProjectById(projectId);
 
-    if (!project || project.student.toString() !== studentId.toString()) {
-        return next(new ErrorHandler("Project not found or you are not the owner of this project.", 404));
+    if (!project || project.student._id.toString() !== studentId.toString()) {
+         return next(
+  new ErrorHandler(
+    404,
+    "Project not found or you are not the owner of this project."
+  )
+);
     }
 
     if (!req.files || req.files.length === 0) {

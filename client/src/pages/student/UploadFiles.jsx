@@ -11,8 +11,9 @@ const UploadFiles = () => {
   const reportRef = useRef(null);
   const presRef = useRef(null);
   const codeRef = useRef(null);
-  const [uploading, setUploading] = useState(false);
+  // const [uploading, setUploading] = useState(false);
 const [uploadError, setUploadError] = useState("");
+const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (!project) {
@@ -43,38 +44,38 @@ const [uploadError, setUploadError] = useState("");
   // };
 
 
-  const handleUpload = async () => {
-  if (selectedFiles.length === 0) {
-    toast.warning("Please select at least one file.");
-    return;
-  }
+//   const handleUpload = async () => {
+//   if (selectedFiles.length === 0) {
+//     toast.warning("Please select at least one file.");
+//     return;
+//   }
 
-  if (!project?._id) {
-    toast.error("Project not found. Please refresh and try again.");
-    return;
-  }
+//   if (!project?._id) {
+//     toast.error("Project not found. Please refresh and try again.");
+//     return;
+//   }
 
-  if (!project.supervisor) {
-    toast.error(
-      "Not authorized to upload files to this project. Please wait until a supervisor is assigned."
-    );
-    return;
-  }
+//   if (!project.supervisor) {
+//     toast.error(
+//       "Not authorized to upload files to this project. Please wait until a supervisor is assigned."
+//     );
+//     return;
+//   }
 
-  try {
-    await dispatch(
-      uploadFiles({
-        projectId: project._id,
-        files: selectedFiles,
-      })
-    ).unwrap();
+//   try {
+//     await dispatch(
+//       uploadFiles({
+//         projectId: project._id,
+//         files: selectedFiles,
+//       })
+//     ).unwrap();
 
-    setSelectedFiles([]);
-  } catch (error) {
-    // The Redux thunk already displays the server error.
-    console.error("Upload failed:", error);
-  }
-};
+//     setSelectedFiles([]);
+//   } catch (error) {
+//     // The Redux thunk already displays the server error.
+//     console.error("Upload failed:", error);
+//   }
+// };
 
   
 // const handleUpload = async () => {
@@ -116,6 +117,45 @@ const [uploadError, setUploadError] = useState("");
 //     setUploading(false);
 //   }
 // };
+
+const handleUpload = async () => {
+  if (selectedFiles.length === 0) {
+    toast.warning("Please select a file.");
+    return;
+  }
+
+  if (!project?._id) {
+    toast.error("Project not found.");
+    return;
+  }
+
+  try {
+    setUploading(true);
+
+    await dispatch(
+      uploadFiles({
+        projectId: project._id,
+        files: selectedFiles,
+      })
+    ).unwrap();
+
+    // Remove files only after successful upload
+    setSelectedFiles([]);
+
+    // Refresh uploaded files from backend
+    await dispatch(fetchProject());
+
+    toast.success("File uploaded successfully!");
+  } catch (error) {
+    toast.error(
+      typeof error === "string"
+        ? error
+        : error?.message || "File upload failed"
+    );
+  } finally {
+    setUploading(false);
+  }
+};
 
 
   const removeSelected = (name) => {
@@ -250,9 +290,19 @@ const [uploadError, setUploadError] = useState("");
           </div>
 
           <div className="flex justify-end mt-4">
-            <button onClick={handleUpload} className="btn-primary">
+
+            {/* <button onClick={handleUpload} className="btn-primary">
               Upload Selected Files
-            </button>
+            </button> */}
+
+            <button
+  onClick={handleUpload}
+  disabled={uploading || selectedFiles.length === 0}
+  className="btn-primary disabled:opacity-50"
+>
+  {uploading ? "Uploading..." : "Upload Selected Files"}
+</button>
+
           </div>
         </div>
 
