@@ -9,7 +9,7 @@ const AddStudent = () => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    department: "",
+    department: "Computer Application",
     password: "",
   });
 
@@ -20,7 +20,7 @@ const AddStudent = () => {
     setFormData({
       name: "",
       email: "",
-      department: "",
+      department: "Computer Application",
       password: "",
     });
     dispatch(toggleStudentModal())
