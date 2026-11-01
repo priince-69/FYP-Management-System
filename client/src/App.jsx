@@ -197,12 +197,25 @@ const App = () => {
   }, [dispatch]);
 
   // Fetch admin data when an admin is authenticated
+  // useEffect(() => {
+  //   if (authUser?.role === "admin") {
+  //     dispatch(getAllUsers());
+  //     dispatch(getAllProjects());
+  //   }
+  // }, [authUser, dispatch]);
+
   useEffect(() => {
-    if (authUser?.role === "admin") {
-      dispatch(getAllUsers());
-      dispatch(getAllProjects());
-    }
-  }, [authUser, dispatch]);
+  if (authUser?.role !== "admin") return;
+
+  dispatch(getAllUsers());
+  dispatch(getAllProjects());
+
+  const intervalId = setInterval(() => {
+    dispatch(getAllProjects());
+  }, 15000);
+
+  return () => clearInterval(intervalId);
+}, [authUser, dispatch]);
 
   // Protect routes according to authentication and role
   const ProtectedRoute = ({ children, allowedRoles }) => {
