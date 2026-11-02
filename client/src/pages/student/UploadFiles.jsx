@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { fetchProject, uploadFiles } from "../../store/slices/studentSlice";
+import {
+  fetchProject,
+  uploadFiles,
+  downloadFile,
+} from "../../store/slices/studentSlice";
 import { Archive, File, FileCodeCorner, FilePlus, FileText } from "lucide-react";
 
 const UploadFiles = () => {
@@ -178,28 +182,67 @@ const handleUpload = async () => {
   };
 
 
+  // const handleDownloadFile = async (file) => {
+  //   if (!file?.projectId || !file.fileId) return;
+  
+  //   const res = await dispatch(
+  //     downloadFile({
+  //       projectId: file.projectId,
+  //       fileId: file.fileId,
+  //     })
+  //   );
+  
+  //   if (res.meta.requestStatus !== "fulfilled") return;
+  
+  //   const url = URL.createObjectURL(res.payload.blob);
+  
+  //   const a = Object.assign(document.createElement("a"), {
+  //     href: url,
+  //     download: file.name || "download",
+  //   });
+  
+  //   a.click();
+  //   URL.revokeObjectURL(url);
+  // };
+
   const handleDownloadFile = async (file) => {
-    if (!file?.projectId || !file.fileId) return;
-  
-    const res = await dispatch(
+  if (!project?._id || !file?._id) {
+    toast.error("File information is missing.");
+    return;
+  }
+
+  try {
+    const result = await dispatch(
       downloadFile({
-        projectId: file.projectId,
-        fileId: file.fileId,
+        projectId: project._id,
+        fileId: file._id,
       })
+    ).unwrap();
+
+    const url = URL.createObjectURL(result.blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = file.originalName || "download";
+    document.body.appendChild(link);
+
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    toast.success("File downloaded successfully!");
+  } catch (error) {
+    console.error("Download failed:", error);
+    toast.error(
+      typeof error === "string"
+        ? error
+        : "Failed to download file."
     );
-  
-    if (res.meta.requestStatus !== "fulfilled") return;
-  
-    const url = URL.createObjectURL(res.payload.blob);
-  
-    const a = Object.assign(document.createElement("a"), {
-      href: url,
-      download: file.name || "download",
-    });
-  
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  }
+};
+
+
 
   return (
     <>

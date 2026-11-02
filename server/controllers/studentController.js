@@ -417,25 +417,69 @@ export const getFeedback = asyncHandler(async (req, res, next) => {
 });
 
 
+// export const downloadFile = asyncHandler(async (req, res, next) => {
+//   const { projectId, fileId } = req.params;
+//   const studentId = req.user._id;
+
+//   const project = await projectServices.getProjectById(projectId);
+
+//    if (!project ) {
+//     return next(new ErrorHandler("Project not found", 404));
+//    }
+
+//    if (project.student.toString() !== studentId.toString()) {
+//     return next(new ErrorHandler("Not authorized to download file for this project", 403));
+//    }
+  
+//    const file = project.files.id(fileId);
+//    if (!file) {
+//      return next(new ErrorHandler("File not found", 404));
+//    }
+//    fileServices.streamDownload(file.fileUrl, res, file.originalName)
+   
+// })
+
+
+
 export const downloadFile = asyncHandler(async (req, res, next) => {
   const { projectId, fileId } = req.params;
   const studentId = req.user._id;
 
   const project = await projectServices.getProjectById(projectId);
 
-   if (!project ) {
-    return next(new ErrorHandler("Project not found", 404));
-   }
+  // Check whether project exists
+  if (!project) {
+    return next(
+      new ErrorHandler(404, "Project not found")
+    );
+  }
 
-   if (project.student.toString() !== studentId.toString()) {
-    return next(new ErrorHandler("Not authorized to download file for this project", 403));
-   }
-  
-   const file = project.files.id(fileId);
-   if (!file) {
-     return next(new ErrorHandler("File not found", 404));
-   }
-   fileServices.streamDownload(file.fileUrl, res, file.originalName)
-   
-})
+  // Handle both populated and unpopulated student references
+  const projectStudentId = project.student?._id || project.student;
 
+  // Verify project ownership
+  if (projectStudentId?.toString() !== studentId.toString()) {
+    return next(
+      new ErrorHandler(
+        403,
+        "Not authorized to download file for this project"
+      )
+    );
+  }
+
+  // Find requested file
+  const file = project.files.id(fileId);
+
+  if (!file) {
+    return next(
+      new ErrorHandler(404, "File not found")
+    );
+  }
+
+  // Stream file to browser
+  return fileServices.streamDownload(
+    file.fileUrl,
+    res,
+    file.originalName
+  );
+});
