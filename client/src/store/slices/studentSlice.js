@@ -157,21 +157,24 @@ export const fetchAllSupervisor = createAsyncThunk(
 
 
 
-export const requestSupervisor = createAsyncThunk(
-  "student/requestSupervisor",
-  async (data, thunkAPI) => {
-    try {
-      const res = await axiosInstance.post("/student/request-supervisor", data);
-      thunkAPI.dispatch(getSupervisor())
-      return res.data.data?.request;
-    } catch (error) {
-      toast.error(
-        error.response.data.message || "Failed to request supervisor",
-      );
-      return thunkAPI.rejectWithValue(error.response.data.message);
-    }
-  },
-);
+// export const requestSupervisor = createAsyncThunk(
+//   "student/requestSupervisor",
+//   async (data, thunkAPI) => {
+//     try {
+//       const res = await axiosInstance.post("/student/request-supervisor", data);
+//       thunkAPI.dispatch(getSupervisor())
+//       toast.success(
+//         res.data.message || "Supervisor request sent successfully",
+//       );
+//       return res.data.data?.request;
+//     } catch (error) {
+//       toast.error(
+//         error.response.data.message || "Failed to request supervisor",
+//       );
+//       return thunkAPI.rejectWithValue(error.response.data.message);
+//     }
+//   },
+// );
 
 
 // export const uploadFiles = createAsyncThunk(
@@ -196,6 +199,27 @@ export const requestSupervisor = createAsyncThunk(
 //   },
 // );
 
+export const requestSupervisor = createAsyncThunk(
+  "student/requestSupervisor",
+  async (data, thunkAPI) => {
+    try {
+      const res = await axiosInstance.post(
+        "/student/request-supervisor",
+        data
+      );
+
+      return res.data.data?.request;
+
+    } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to request supervisor.";
+
+      return thunkAPI.rejectWithValue(message);
+    }
+  }
+);
 
 
 export const uploadFiles = createAsyncThunk(

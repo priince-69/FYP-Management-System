@@ -89,7 +89,7 @@ export const submitProposal = asyncHandler(async (req, res, next) => {
     );
   }
 
-  if(existingProject?.status  === "rejected") {
+  if(existingProject && existingProject?.status  === "rejected") {
     await Project.findByIdAndDelete(existingProject._id);
   }
 
@@ -252,47 +252,118 @@ export const getSupervisor = asyncHandler(async (req, res, next) => {
   
 })
 
+// export const requestSupervisor = asyncHandler(async (req, res, next) => {
+//     const {teacherId} = req.body;
+//     const studentId = req.user._id;
+
+//     const student = await User.findById(studentId);
+//     if (student.supervisor) {
+//         return next(new ErrorHandler(400, "You already have a supervisor assigned."));
+//     }
+//     const supervisor = await User.findById(teacherId);
+//     if (!supervisor || supervisor.role !== "Teacher") {
+//         return next(new ErrorHandler(404, "Supervisor not found."));
+//     }
+
+//     // if (supervisor.maxStudents && supervisor.students.length >= supervisor.maxStudents) {
+//     //     return next(new ErrorHandler(400, "This supervisor has reached the maximum number of students."));
+//     // }
+//     if (supervisor.maxStudents === supervisor.assignedStudents.length) {
+//         return next(new ErrorHandler(400, "This supervisor has reached the maximum number of students."));
+//     }
+
+//     const requestData = {
+//         student: studentId,
+//         supervisor: teacherId,
+//         message,
+//     }
+//     const request = await  requestService.createRequest(requestData);
+
+//     await notificationService.notifyUser(
+//         teacherId,
+//         `${student.name} has requested ${supervisor.name} to be their supervisor.`,
+//         "request",
+//         `/teacher/requests`,
+//         "medium"
+//     );
+//    res.status(201).json({
+//     success:true,
+//     data:{request},
+//     message:"Supervisor request submitted successfully",
+//    })
+
+// })
+
 export const requestSupervisor = asyncHandler(async (req, res, next) => {
-    const {teacherId} = req.body;
-    const studentId = req.user._id;
+  const { teacherId, message } = req.body;
+  const studentId = req.user._id;
 
-    const student = await User.findById(studentId);
-    if (student.supervisor) {
-        return next(new ErrorHandler(400, "You already have a supervisor assigned."));
-    }
-    const supervisor = await User.findById(teacherId);
-    if (!supervisor || supervisor.role !== "Teacher") {
-        return next(new ErrorHandler(404, "Supervisor not found."));
-    }
-
-    // if (supervisor.maxStudents && supervisor.students.length >= supervisor.maxStudents) {
-    //     return next(new ErrorHandler(400, "This supervisor has reached the maximum number of students."));
-    // }
-    if (supervisor.maxStudents === supervisor.assignedStudents.length) {
-        return next(new ErrorHandler(400, "This supervisor has reached the maximum number of students."));
-    }
-
-    const requestData = {
-        student: studentId,
-        supervisor: teacherId,
-        message,
-    }
-    const request = await  requestService.createRequest(requestData);
-
-    await notificationService.notifyUser(
-        teacherId,
-        `${student.name} has requested ${supervisor.name} to be their supervisor.`,
-        "request",
-        `/teacher/requests`,
-        "medium"
+  // Validate request data
+  if (!teacherId || !message?.trim()) {
+    return next(
+      new ErrorHandler(
+        400,
+        "Supervisor ID and request message are required."
+      )
     );
-   res.status(201).json({
-    success:true,
-    data:{request},
-    message:"Supervisor request submitted successfully",
-   })
+  }
 
-})
+  const student = await User.findById(studentId);
+
+  if (!student) {
+    return next(new ErrorHandler(404, "Student not found."));
+  }
+
+  if (student.supervisor) {
+    return next(
+      new ErrorHandler(400, "You already have a supervisor assigned.")
+    );
+  }
+
+  const supervisor = await User.findById(teacherId);
+
+  // User model uses lowercase role values
+  if (!supervisor || supervisor.role?.toLowerCase() !== "teacher") {
+    return next(new ErrorHandler(404, "Supervisor not found."));
+  }
+
+  // Check supervisor capacity
+  if (
+    supervisor.assignedStudents.length >= supervisor.maxStudents
+  ) {
+    return next(
+      new ErrorHandler(
+        400,
+        "This supervisor has reached the maximum number of students."
+      )
+    );
+  }
+
+  // Create request
+  const requestData = {
+    student: studentId,
+    supervisor: teacherId,
+    message: message.trim(),
+  };
+
+  const request = await requestServices.createRequest(requestData);
+
+  // Notify supervisor
+  await notificationServices.notifyUser(
+    teacherId,
+    `${student.name} has requested ${supervisor.name} to be their supervisor.`,
+    "request",
+    "/teacher/requests",
+    "medium"
+  );
+
+  return res.status(201).json({
+    success: true,
+    data: { request },
+    message: "Supervisor request submitted successfully.",
+  });
+});
+
 
 
 export const getDashboardStats = asyncHandler(async(req, res, next)=>{

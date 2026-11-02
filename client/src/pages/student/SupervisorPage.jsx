@@ -8,6 +8,7 @@ import {
   getSupervisor,
   requestSupervisor,
 } from "../../store/slices/studentSlice";
+import { toast } from "react-toastify";
 
 const SupervisorPage = () => {
   const dispatch = useDispatch();
@@ -62,13 +63,54 @@ const SupervisorPage = () => {
     setShowRequestModal(true);
   };
 
-  const submitRequest = () => {
-    if (!selectedSupervisor) return;
-    const message =
-      requestMessage?.trim() ||
-      `${authUser.name || "Student"} has request ${selectedSupervisor.name} to be their supervisor.`;
-    dispatch(requestSupervisor({ teacherId: selectedSupervisor._id, message }));
-  };
+
+  // const submitRequest = () => {
+  //   console.log("Submitting request to supervisor:", selectedSupervisor);
+  //   if (!selectedSupervisor) return;
+  //   const message =
+  //     requestMessage?.trim() ||
+  //     `${authUser.name || "Student"} has request ${selectedSupervisor.name} to be their supervisor.`;
+  //   const result = dispatch(requestSupervisor({ teacherId: selectedSupervisor._id, message }));
+  //   if(result.meta.requestStatus === "fulfilled") {
+  //     setShowRequestModal(false);
+  //     setSelectedSupervisor(null);
+  //     setRequestMessage("");
+  //   }
+  // };
+
+
+  const submitRequest = async () => {
+  if (!selectedSupervisor) return;
+
+  const message = requestMessage.trim();
+
+  if (!message) return;
+
+  try {
+    await dispatch(
+      requestSupervisor({
+        teacherId: selectedSupervisor._id,
+        message,
+      })
+    ).unwrap();
+
+    toast.success("Supervisor request submitted successfully!");
+
+    setShowRequestModal(false);
+    setSelectedSupervisor(null);
+    setRequestMessage("");
+
+  } catch (error) {
+    toast.error(
+      typeof error === "string"
+        ? error
+        : error?.message || "Failed to send supervisor request."
+    );
+
+    console.error("Supervisor request failed:", error);
+  }
+};
+
 
   return (
     <>
