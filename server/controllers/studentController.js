@@ -7,7 +7,7 @@ import * as requestServices from "../services/requestServices.js"
 import * as notificationServices from "../services/notificationServices.js"
 import * as fileServices from "../services/fileServices.js"
 import { Project } from "../models/project.js"
-
+import { Notification } from "../models/notification.js";
 
 
 

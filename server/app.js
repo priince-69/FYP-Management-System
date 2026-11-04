@@ -8,6 +8,7 @@ import { errorMiddleware } from "./middlewares/error.js";
 import authRoutes from "./router/userRoutes.js";
 import adminRoutes from "./router/adminRoutes.js";
 import studentRoutes from "./router/studentRoutes.js";
+import  notificationRoutes from "./router/notificationRoutes.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs";
@@ -43,7 +44,7 @@ app.use(express.urlencoded({extended:true}))
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/student", studentRoutes);
-
+app.use("/api/v1/notification", notificationRoutes);
 app.use(errorMiddleware);
 
 export default app;

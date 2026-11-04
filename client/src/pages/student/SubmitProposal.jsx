@@ -158,10 +158,24 @@ const SubmitProposal = () => {
         supervisorId: "",
       });
     } catch (error) {
-      console.error(
-        "Error submitting project proposal:",
-        error
-      );
+
+      const status = error?.response?.status;
+
+const message =
+  error?.response?.data?.message ||
+  error?.message ||
+  "Something went wrong while submitting the proposal.";
+
+console.error("Error submitting project proposal:", {
+  status,
+  message,
+});
+
+toast.error(message);
+      // console.error(
+      //   // "Error submitting project proposal:",
+      //   // error
+      // );
     } finally {
       setIsLoading(false);
     }
