@@ -1,5 +1,5 @@
 // import Project from "../models/project.js"
-import {Project} from "../models/project.js"
+import { Project } from "../models/project.js"
 
 
 // export const getProjectByStudent = async (studentId) => {
@@ -8,11 +8,11 @@ import {Project} from "../models/project.js"
 
 
 export const getProjectByStudent = async (studentId) => {
-  return await Project.findOne({
-    student: studentId,
-  })
-    .populate("student", "name email")
-    .populate("supervisor", "name email");
+    return await Project.findOne({
+        student: studentId,
+    })
+        .populate("student", "name email")
+        .populate("supervisor", "name email");
 };
 
 export const createProject = async (projectData) => {
@@ -23,7 +23,7 @@ export const createProject = async (projectData) => {
 
 export const getProjectById = async (id) => {
     const project = await Project.findById(id).populate("student", "name email").populate("supervisor", "name email").populate("feedback.supervisorId", "name email");
-     
+
     if (!project) {
         throw new Error("Project not found");
     }
@@ -39,7 +39,7 @@ export const addFilesToProject = async (projectId, files) => {
     const fileMetaData = files.map(file => ({
         fileType: file.mimetype,
         fileUrl: file.path,
-        originalName: file.originalname,   
+        originalName: file.originalname,
         uploadedAt: new Date(),
     }));
 
@@ -48,8 +48,11 @@ export const addFilesToProject = async (projectId, files) => {
     return project;
 }
 
-export const getAllProjects = async () => {
-    const projects = await Project.find();
-    
+ export const getAllProjects = async () => {
+    const projects = await Project.find()
+        .populate("student", "name email")
+        .populate("supervisor", "name email")
+        .sort({ createdAt: -1 });
+
     return projects;
-}
+};

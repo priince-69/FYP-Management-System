@@ -114,6 +114,28 @@ export const getAllProjects = createAsyncThunk("getAllProjects", async (_, thunk
 })
 
 
+export const getDashboardStats = createAsyncThunk(
+  "getDashboardStats",
+  async (_, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get(
+        "/admin/fetch-dashboard-stats"
+      );
+
+      return res.data.data.stats;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to fetch admin dashboard stats"
+      );
+
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.message
+      );
+    }
+  }
+);
+
 
 const adminSlice = createSlice({
   name: "admin",
@@ -237,7 +259,10 @@ const adminSlice = createSlice({
       .addCase(getAllProjects.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
-      });
+      })
+      .addCase(getDashboardStats.fulfilled, (state, action) => {
+        state.stats = action.payload
+      })
   },
 });
 

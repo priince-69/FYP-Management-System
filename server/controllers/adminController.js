@@ -3,8 +3,11 @@ import ErrorHandler from "../middlewares/error.js"
 import { User } from "../models/user.js"
 import * as userServices from "../services/userServices.js"
 import * as projectServices from "../services/projectServices.js"
+import { Project } from "../models/project.js"
+import {SupervisorRequest} from "../models/supervisorRequest.js"
 
 
+ 
 
 
 export const createStudent = asyncHandler(async (req, res, next) => {
@@ -72,7 +75,7 @@ export const createTeacher = asyncHandler(async (req, res, next) => {
     res.status(201).json({
         success: true,
         message: "Teacher created successfully",
-        data: {user},
+        data: { user },
     })
 })
 
@@ -118,18 +121,18 @@ export const getAllUsers = asyncHandler(async (req, res, next) => {
 
     res.status(200).json({
         success: true,
-        message :"Users fetched successfully",
-        data : {users}
+        message: "Users fetched successfully",
+        data: { users }
     })
 })
 
 
-export const assignSupervisor = asyncHandler(async(req,res,next)=>{
+export const assignSupervisor = asyncHandler(async (req, res, next) => {
 
 })
 
 
-export const getAllProjects = asyncHandler(async(req,res,next)=>{
+export const getAllProjects = asyncHandler(async (req, res, next) => {
     const projects = await projectServices.getAllProjects();
     res.status(200).json({
         success: true,
@@ -140,7 +143,35 @@ export const getAllProjects = asyncHandler(async(req,res,next)=>{
 
 
 
-export const  getDashboardStats = asyncHandler(async(req,res,next)=>{
+export const getDashboardStats = asyncHandler(async (req, res, next) => {
+    const [
+        totalStudents,
+        totalTeachers,
+        totalProjects,
+        pendingRequests,
+        completedProjects,
+        pendingProjects,
+    ] = await Promise.all([
+        User.countDocuments({ role: "student" }),
+        User.countDocuments({ role: "teacher" }),
+        Project.countDocuments(),
+        SupervisorRequest.countDocuments({ status: "pending" }),
+        Project.countDocuments({ status: "completed" }),
+        Project.countDocuments({ status: "pending" })
+    ]);
 
-})
-
+    res.status(200).json({
+        success: true,
+        message: "Admin Dashboard stats fetched ",
+        data: {
+            stats: {
+                totalStudents,
+                totalTeachers,
+                totalProjects,
+                pendingRequests,
+                completedProjects,
+                pendingProjects,
+            }
+        }
+    })
+});

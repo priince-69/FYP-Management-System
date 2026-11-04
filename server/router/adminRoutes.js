@@ -7,7 +7,8 @@ import {
     updateTeacher,
     deleteTeacher,
     getAllUsers,
-    getAllProjects
+    getAllProjects,
+    getDashboardStats
 } from "../controllers/adminController.js";
 import { isAuthenticated, isAuthorized } from "../middlewares/authMiddleware.js";
 
@@ -27,5 +28,8 @@ router.delete("/delete-teacher/:id", isAuthenticated, isAuthorized("admin"), del
 
 router.get("/projects",isAuthenticated,isAuthorized("admin"),getAllProjects)
 
+router.get("/fetch-dashboard-stats", isAuthenticated, isAuthorized("admin"), getDashboardStats )
+
 router.get("/users",isAuthenticated,isAuthorized("admin"),getAllUsers)
+
 export default router;
