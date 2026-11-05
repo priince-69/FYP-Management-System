@@ -17,11 +17,11 @@ const supervisorRequestSchema = new mongoose.Schema({
         trim: true,
         maxlength: [500, "Request message cannot be more than 500 characters"],
     },
-    status: {
-        type: String,
-        enum: ["pending", "approved", "rejected"],
-        default: "pending",
-    },
+ status: {
+    type: String,
+    enum: ["pending", "accepted", "approved", "rejected"],
+    default: "pending",
+},
     
 }, { timestamps: true });
 

@@ -3,12 +3,11 @@ import ErrorHandler from "../middlewares/error.js"
 import { User } from "../models/user.js"
 import * as userServices from "../services/userServices.js"
 import * as projectServices from "../services/projectServices.js"
-import * as requestServices from "../services/requestServices.js"
-import * as notificationServices from "../services/notificationServices.js"
 import * as fileServices from "../services/fileServices.js"
 import { Project } from "../models/project.js"
 import { Notification } from "../models/notification.js";
-
+import * as requestServices from "../services/requestServices.js";
+import * as notificationServices from "../services/notificationServices.js";
 
 
 // export const getStudentProject = asyncHandler(async (req, res, next) => {
@@ -294,25 +293,88 @@ export const getSupervisor = asyncHandler(async (req, res, next) => {
 
 // })
 
+// export const requestSupervisor = asyncHandler(async (req, res, next) => {
+//   const { teacherId, message } = req.body;
+//   const studentId = req.user._id;
+
+//   // Validate request data
+//   if (!teacherId || !message?.trim()) {
+//     return next(
+//       new ErrorHandler(
+//         400,
+//         "Supervisor ID and request message are required."
+//       )
+//     );
+//   }
+
+//   const student = await User.findById(studentId);
+
+//   if (!student) {
+//     return next(new ErrorHandler(404, "Student not found."));
+//   }
+
+//   if (student.supervisor) {
+//     return next(
+//       new ErrorHandler(400, "You already have a supervisor assigned.")
+//     );
+//   }
+
+//   const supervisor = await User.findById(teacherId);
+
+//   // User model uses lowercase role values
+//   if (!supervisor || supervisor.role?.toLowerCase() !== "teacher") {
+//     return next(new ErrorHandler(404, "Supervisor not found."));
+//   }
+
+//   // Check supervisor capacity
+//   if (
+//     supervisor.assignedStudents.length >= supervisor.maxStudents
+//   ) {
+//     return next(
+//       new ErrorHandler(
+//         400,
+//         "This supervisor has reached the maximum number of students."
+//       )
+//     );
+//   }
+
+//   // Create request
+//   const requestData = {
+//     student: studentId,
+//     supervisor: teacherId,
+//     message: message.trim(),
+//   };
+
+//   const request = await requestServices.createRequest(requestData);
+
+//   // Notify supervisor
+//   await notificationServices.notifyUser(
+//     teacherId,
+//     `${student.name} has requested ${supervisor.name} to be their supervisor.`,
+//     "request",
+//     "/teacher/requests",
+//     "medium"
+//   );
+
+//   return res.status(201).json({
+//     success: true,
+//     data: { request },
+//     message: "Supervisor request submitted successfully.",
+//   });
+// });
+
+
 export const requestSupervisor = asyncHandler(async (req, res, next) => {
   const { teacherId, message } = req.body;
   const studentId = req.user._id;
 
-  // Validate request data
   if (!teacherId || !message?.trim()) {
     return next(
-      new ErrorHandler(
-        400,
-        "Supervisor ID and request message are required."
-      )
+      new ErrorHandler(400, "Teacher ID and message are required")
     );
   }
 
   const student = await User.findById(studentId);
-
-  if (!student) {
-    return next(new ErrorHandler(404, "Student not found."));
-  }
 
   if (student.supervisor) {
     return next(
@@ -322,24 +384,21 @@ export const requestSupervisor = asyncHandler(async (req, res, next) => {
 
   const supervisor = await User.findById(teacherId);
 
-  // User model uses lowercase role values
-  if (!supervisor || supervisor.role?.toLowerCase() !== "teacher") {
-    return next(new ErrorHandler(404, "Supervisor not found."));
-  }
-
-  // Check supervisor capacity
-  if (
-    supervisor.assignedStudents.length >= supervisor.maxStudents
-  ) {
+  if (!supervisor || supervisor.role.toLowerCase() !== "teacher") {
     return next(
-      new ErrorHandler(
-        400,
-        "This supervisor has reached the maximum number of students."
-      )
+      new ErrorHandler(404, "Supervisor not found.")
     );
   }
 
-  // Create request
+  if (
+    supervisor.maxStudents &&
+    (supervisor.assignedStudents?.length || 0) >= supervisor.maxStudents
+  ) {
+    return next(
+      new ErrorHandler(400, "This supervisor has reached maximum capacity.")
+    );
+  }
+
   const requestData = {
     student: studentId,
     supervisor: teacherId,
@@ -348,7 +407,6 @@ export const requestSupervisor = asyncHandler(async (req, res, next) => {
 
   const request = await requestServices.createRequest(requestData);
 
-  // Notify supervisor
   await notificationServices.notifyUser(
     teacherId,
     `${student.name} has requested ${supervisor.name} to be their supervisor.`,
@@ -360,7 +418,7 @@ export const requestSupervisor = asyncHandler(async (req, res, next) => {
   return res.status(201).json({
     success: true,
     data: { request },
-    message: "Supervisor request submitted successfully.",
+    message: "Supervisor request submitted successfully",
   });
 });
 
