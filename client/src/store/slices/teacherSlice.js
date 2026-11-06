@@ -15,7 +15,7 @@ export const getTeacherDashboardStats = createAsyncThunk(
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
-          "Failed to fetch dashboard stats"
+        "Failed to fetch dashboard stats"
       );
 
       return thunkAPI.rejectWithValue(
@@ -31,7 +31,7 @@ export const getTeacherRequests = createAsyncThunk(
   async (supervisorId, thunkAPI) => {
 
 
-    
+
     try {
       const res = await axiosInstance.get(
         `/teacher/requests?supervisor=${supervisorId}`
@@ -97,6 +97,81 @@ export const rejectRequest = createAsyncThunk(
   }
 );
 
+export const markComplete = createAsyncThunk(
+  "markComplete",
+  async (projectId, thunkAPI) => {
+    try {
+      const res = await axiosInstance.post(
+        `/teacher/mark-complete/${projectId}`
+      );
+
+      toast.success(res.data.message || "Marked completed");
+
+      return { projectId };
+    } catch (error) {
+      toast.error(
+        error.response.data.message || "Failed to mark complete"
+      );
+
+      return thunkAPI.rejectWithValue(
+        error.response.data.message
+      );
+    }
+  }
+);
+
+
+export const addFeedback = createAsyncThunk(
+  "addFeedback",
+  async ({ projectId, payload }, thunkAPI) => {
+    try {
+      const res = await axiosInstance.post(
+        `/teacher/feedback/${projectId}`,
+        payload
+      );
+
+      toast.success(res.data.message || "Feedback posted");
+
+      return {
+        projectId,
+        feedback:
+          res.data.data?.feedback || res.data.data || res.data,
+      };
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to post feedback"
+      );
+
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.message
+      );
+    }
+  }
+);
+
+
+export const getAssignedStudents = createAsyncThunk(
+  "getAssignedStudents",
+  async (_, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get(
+        "/teacher/assigned-students"
+      );
+
+      return res.data.data?.students || res.data.data || res.data;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+        "Failed to fetch assigned students"
+      );
+
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.message
+      );
+    }
+  }
+);
+
 
 
 
@@ -112,42 +187,86 @@ const teacherSlice = createSlice({
   },
   reducers: {},
   extraReducers: (builder) => {
-  builder.addCase(
-    getTeacherDashboardStats.fulfilled,
-    (state, action) => {
-      state.dashboardStats = action.payload;
-    }
-  );
 
-  builder.addCase(
-    getTeacherRequests.fulfilled,
-    (state, action) => {
-     state.pendingRequests = action.payload?.requests || action.payload || [];
-    }
-  );
+    builder.addCase(getAssignedStudents.pending, (state, action) => {
+      state.loading = true;
+      state.error = null;
+    });
 
-  builder.addCase(
-    acceptRequests.fulfilled,
-    (state, action) => {
-      const updatedRequest = action.payload;
+    builder.addCase(getAssignedStudents.fulfilled, (state, action) => {
+      state.loading = false;
+      state.assignedStudents =
+        action.payload?.students || action.payload || [];
+    });
 
-      state.pendingRequests = state.pendingRequests.map((r) =>
-        r._id === updatedRequest._id ? updatedRequest : r
-      );
-    }
-  );
+    builder.addCase(getAssignedStudents.rejected, (state, action) => {
+      state.error =
+        action.payload || "Failed to fetch assigned students";
+      state.loading = false;
+    });
 
-  builder.addCase(
-    rejectRequest.fulfilled,
-    (state, action) => {
-      const rejectedRequest = action.payload;
+    builder.addCase(addFeedback.fulfilled, (state, action) => {
+      const { projectId, feedback } = action.payload;
+      state.assignedStudents = state.assignedStudents.map(s => s.projectId === projectId ? { ...s, feedback } : s)
+    });
 
-      state.pendingRequests = state.pendingRequests.filter(
-        (r) => r._id !== rejectedRequest._id
-      );
-    }
-  );
-},
+
+    builder.addCase(markComplete.fulfilled, (state, action) => {
+      const { projectId } = action.payload;
+
+      state.assignedStudents = state.assignedStudents.map((s) => {
+        if (s.project?._id === projectId) {
+          return {
+            ...s,
+            project: {
+              ...s.project,
+              status: "completed",
+            },
+          };
+        }
+
+        return s;
+      });
+    });
+
+
+
+    builder.addCase(
+      getTeacherDashboardStats.fulfilled,
+      (state, action) => {
+        state.dashboardStats = action.payload;
+      }
+    );
+
+    builder.addCase(
+      getTeacherRequests.fulfilled,
+      (state, action) => {
+        state.pendingRequests = action.payload?.requests || action.payload || [];
+      }
+    );
+
+    builder.addCase(
+      acceptRequests.fulfilled,
+      (state, action) => {
+        const updatedRequest = action.payload;
+
+        state.pendingRequests = state.pendingRequests.map((r) =>
+          r._id === updatedRequest._id ? updatedRequest : r
+        );
+      }
+    );
+
+    builder.addCase(
+      rejectRequest.fulfilled,
+      (state, action) => {
+        const rejectedRequest = action.payload;
+
+        state.pendingRequests = state.pendingRequests.filter(
+          (r) => r._id !== rejectedRequest._id
+        );
+      }
+    );
+  },
 });
 
 export default teacherSlice.reducer;

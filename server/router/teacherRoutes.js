@@ -7,6 +7,9 @@ import {
   getRequests,
   acceptRequest,
   rejectRequest,
+  addFeedback,
+  markComplete,
+  getAssignedStudents,
 } from "../controllers/teacherController.js";
 
 import {
@@ -43,5 +46,27 @@ router.put(
   isAuthorized("teacher"),
   rejectRequest
 );
+router.post(
+  "/feedback/:projectId",
+  isAuthenticated,
+  isAuthorized("teacher"),
+  addFeedback
+);
+
+router.post(
+  "/mark-complete/:projectId",
+  isAuthenticated,
+  isAuthorized("teacher"),
+  markComplete
+);
+
+router.get(
+  "/assigned-students",
+  isAuthenticated,
+  isAuthorized("teacher"),
+  getAssignedStudents
+);
+
+
 
 export default router;

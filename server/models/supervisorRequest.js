@@ -19,7 +19,7 @@ const supervisorRequestSchema = new mongoose.Schema({
     },
  status: {
     type: String,
-    enum: ["pending", "accepted", "approved", "rejected"],
+    enum: ["pending", "accepted", "rejected"],
     default: "pending",
 },
     

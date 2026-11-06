@@ -1,11 +1,8 @@
 // import Project from "../models/project.js"
 import { Project } from "../models/project.js"
 
-
-// export const getProjectByStudent = async (studentId) => {
-//  return await Project.findOne({ student: studentId }).sort({ createdAt: -1 });
-// }
-
+import ErrorHandler from "../middlewares/error.js";
+ 
 
 export const getProjectByStudent = async (studentId) => {
     return await Project.findOne({
@@ -55,4 +52,47 @@ export const addFilesToProject = async (projectId, files) => {
         .sort({ createdAt: -1 });
 
     return projects;
+};
+
+
+export const markComplete = async (projectId) => {
+  const project = await Project.findByIdAndUpdate(
+    projectId,
+    { status: "completed" },
+    { new: true, runValidators: true }
+  )
+    .populate("student", "name email")
+    .populate("supervisor", "name email");
+
+  if (!project) {
+    throw new ErrorHandler("Project not found", 404);
+  }
+  return project;
+};
+
+export const addFeedback = async (
+  projectId,
+  supervisorId,
+  message,
+  title,
+  type
+) => {
+  const project = await Project.findById(projectId);
+
+  if (!project) {
+    throw new ErrorHandler("Project not found", 404);
+  }
+
+  project.feedback.push({
+    supervisorId,
+    message,
+    title,
+    type,
+  });
+
+
+ 
+  await project.save();
+  const latestFeedback = project.feedback[project.feedback.length-1];
+  return {project, latestFeedback};
 };

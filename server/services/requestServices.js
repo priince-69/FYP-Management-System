@@ -1,5 +1,6 @@
 import { SupervisorRequest } from "../models/supervisorRequest.js"
-
+import { User } from "../models/user.js";
+import { Project } from "../models/project.js";
 export const createRequest = async (requestData) => {
     const existingRequest = await SupervisorRequest.findOne({
         student: requestData.student,
@@ -28,19 +29,15 @@ export const createRequest = async (requestData) => {
 
 
 
-//  export const acceptRequest = async (requestId, supervisorId) => {
-//   const request = await SupervisorRequest.findById(requestId)
-//     .populate("student", "name email supervisor project")
-//     .populate(
-//       "supervisor",
-//       "name email assignedStudents maxStudents"
-//     );
+
+// export const acceptRequest = async (requestId, supervisorId) => {
+//   const request = await SupervisorRequest.findById(requestId);
 
 //   if (!request) {
 //     throw new Error("Request not found");
 //   }
 
-//   if (request.supervisor._id.toString() !== supervisorId.toString()) {
+//   if (request.supervisor.toString() !== supervisorId.toString()) {
 //     throw new Error("Not authorized to accept this request");
 //   }
 
@@ -48,30 +45,42 @@ export const createRequest = async (requestData) => {
 //     throw new Error("Request has already been processed");
 //   }
 
+//   const student = await User.findById(request.student);
+//   const supervisor = await User.findById(supervisorId);
+
+//   if (!student || !supervisor) {
+//     throw new Error("Student or supervisor not found");
+//   }
+
+//   if (student.supervisor) {
+//     throw new Error("Student already has a supervisor");
+//   }
+
+//   if (supervisor.assignedStudents.length >= supervisor.maxStudents) {
+//     throw new Error("Supervisor has reached maximum capacity");
+//   }
+
+//   student.supervisor = supervisor._id;
+
+//   supervisor.assignedStudents.push(student._id);
+
 //   request.status = "accepted";
+
+//   await student.save();
+//   await supervisor.save();
 //   await request.save();
 
-//    return request;
+//   return request;
 // };
 
-
-export const acceptRequest = async (requestId, supervisorId) => {
-  const request = await SupervisorRequest.findById(requestId)
-    .populate("student", "name email supervisor project")
-    .populate(
-      "supervisor",
-      "name email assignedStudents maxStudents"
-    );
+ export const acceptRequest = async (requestId, supervisorId) => {
+  const request = await SupervisorRequest.findById(requestId);
 
   if (!request) {
     throw new Error("Request not found");
   }
 
-  if (!request.supervisor) {
-    throw new Error("No supervisor is assigned to this request");
-  }
-
-  if (request.supervisor._id.toString() !== supervisorId.toString()) {
+  if (request.supervisor.toString() !== supervisorId.toString()) {
     throw new Error("Not authorized to accept this request");
   }
 
@@ -79,12 +88,55 @@ export const acceptRequest = async (requestId, supervisorId) => {
     throw new Error("Request has already been processed");
   }
 
+  const student = await User.findById(request.student);
+  const supervisor = await User.findById(supervisorId);
+
+  if (!student || !supervisor) {
+    throw new Error("Student or supervisor not found");
+  }
+
+  if (student.supervisor) {
+    throw new Error("Student already has a supervisor");
+  }
+
+  supervisor.assignedStudents = supervisor.assignedStudents || [];
+
+  if (supervisor.assignedStudents.length >= supervisor.maxStudents) {
+    throw new Error("Supervisor has reached maximum capacity");
+  }
+
+  // Assign supervisor to the student.
+  student.supervisor = supervisor._id;
+
+  // Add student to the teacher's assigned students.
+  supervisor.assignedStudents.push(student._id);
+
+  // IMPORTANT: Also assign the supervisor to the student's project.
+  const project = student.project
+    ? await Project.findById(student.project)
+    : await Project.findOne({ student: student._id }).sort({ createdAt: -1 });
+
+  if (project) {
+    project.supervisor = supervisor._id;
+    await project.save();
+  }
+
   request.status = "accepted";
 
+  await student.save();
+  await supervisor.save();
   await request.save();
+
+  // Populate these fields because your controller uses student.name/email.
+  await request.populate([
+    { path: "student", select: "name email" },
+    { path: "supervisor", select: "name email" },
+  ]);
 
   return request;
 };
+
+ 
 
 export const rejectRequest = async (requestId, supervisorId) => {
   const request = await SupervisorRequest.findById(requestId)

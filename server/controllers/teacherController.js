@@ -103,84 +103,8 @@ res.status(200).json({
 });
 
  
-//   const { requestId } = req.params;
-//   const teacherId = req.user._id;
-
-//   const request = await requestServices.acceptRequest(
-//     requestId,
-//     teacherId
-//   );
-
-//   if (!request) {
-//     return next(new ErrorHandler("Request not found", 404));
-//   }
-
-//   await notificationServices.notifyUser(
-//     request.student,
-//     `Your supervisor request has been accepted by ${req.user.name}`,
-//     "approval",
-//     "/students/status",
-//     "low"
-//   );
-
-//   const student = await User.findById(request.student._id);
-//   const studentEmail = student.email;
-
-//   const message = generateRequestAcceptedTemplate(req.user.name);
-//   await sendEmail({
-//   to: studentEmail,
-//   subject: "FYP SYSTEM - ✅ Your Supervisor Request Has Been Accepted ",
-//   message,
-// });
-
-// res.status(200).json({
-//   success:true,
-//   message: "Request accepted successfully",
-//   data:{request}
-// })
-// });
-
-
-// export const rejectRequest = asyncHandler(async (req, res, next) => {
-
-//   const { requestId } = req.params;
-//   const teacherId = req.user._id;
-
-//   const request = await requestServices.rejectRequest(
-//     requestId,
-//     teacherId
-//   );
-
-//   if (!request) {
-//     return next(new ErrorHandler("Request not found", 404));
-//   }
-
-//   await notificationServices.notifyUser(
-//     request.student._id,
-//     `Your supervisor request has been rejected by ${req.user.name}`,
-//     "rejection",
-//     "/students/status",
-//     "high"
-//   );
-
-//   const student = await User.findById(request.student._id);
-//   const studentEmail = student.email;
-
-//   const message = generateRequestRejectedTemplate(req.user.name);
-
-//   await sendEmail({
-//     to: studentEmail,
-//     subject: "FYP SYSTEM - ❌ Your Supervisor Request Has Been Rejected cross ",
-//     message,
-//   });
-
-//    res.status(200).json({
-//   success: true,
-//   message: "Request rejected successfully",
-//   data: { request },
-// });
-// });
-
+ 
+ 
 export const acceptRequest = asyncHandler(async (req, res, next) => {
   const { requestId } = req.params;
   const teacherId = req.user._id;
@@ -283,3 +207,125 @@ export const rejectRequest = asyncHandler(async (req, res, next) => {
     data: { request },
   });
 });
+
+
+export const getAssignedStudents = asyncHandler(async (req, res, next) => {
+  const teacherId = req.user._id;
+
+   
+  const students = await User.find({ supervisor: teacherId })
+  .populate("project")
+  .sort({ createdAt: -1 });
+
+  const total = await User.countDocuments({ supervisor: teacherId });
+
+  res.status(200).json({
+    success: true,
+    data: {
+      students,
+      total,
+    },
+  });
+});
+
+
+export const markComplete = asyncHandler(async (req, res, next) => {
+  const { projectId } = req.params;
+  const teacherId = req.user._id;
+
+  // Find project
+  const project = await projectServices.getProjectById(projectId);
+
+  if (!project) {
+    return next(new ErrorHandler("Project not found", 404));
+  }
+
+  // Verify supervisor authorization
+  const supervisorId = project.supervisor?._id || project.supervisor;
+
+  if (!supervisorId || supervisorId.toString() !== teacherId.toString()) {
+    return next(
+      new ErrorHandler("You are not authorized to complete this project", 403)
+    );
+  }
+
+  // Prevent duplicate completion
+  if (project.status === "completed") {
+    return next(
+      new ErrorHandler("This project is already completed", 409)
+    );
+  }
+
+  // Update project status
+  const updatedProject = await projectServices.markComplete(projectId);
+
+  // Notify student
+  const studentId = project.student?._id || project.student;
+
+  await notificationServices.notifyUser(
+    studentId,
+    `Your project "${project.title}" has been marked as completed by your supervisor (${req.user.name}).`,
+    "general",
+    "/students/status",
+    "low"
+  );
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      project: updatedProject,
+    },
+    message: "Project marked as completed successfully",
+  });
+});
+
+export const addFeedback = asyncHandler(async (req, res, next) => {
+  const { projectId } = req.params;
+  const teacherId = req.user._id;
+  const { message, title, type } = req.body;
+
+  const project = await projectServices.getProjectById(projectId);
+
+  if (!project) {
+    return next(new ErrorHandler("Project not found", 404));
+  }
+
+  if (project.supervisor._id.toString() !== teacherId.toString()) {
+    return next(new ErrorHandler("Not authorized to mark complete", 403));
+  }
+
+  if (!message || !title) {
+    return next(
+      new ErrorHandler("Feedback title and message are required", 400)
+    );
+  }
+
+  const {project:updatedProject, latestFeedback} = await projectServices.addFeedback(
+  projectId,
+  teacherId,
+  message,
+  title,
+  type
+);
+
+await notificationServices.notifyUser(
+  project.student._id,
+  `Your project has received feedback from your supervisor (${req.user.name})`,
+  "general",
+  "/students/feedback",
+   type === "positive" ? "low" : type === "negative" ? "high" : "low"
+);
+
+
+res.status(200).json({
+  success: true,
+  message: "Feedback posted successfully",
+  data: 
+    {project: updatedProject, feedback:latestFeedback},
+  
+});
+});
+
+ 
+   
+ 

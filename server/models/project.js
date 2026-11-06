@@ -8,8 +8,8 @@ const feedbackSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ["positive", "negative", "neutral"],
-        default: "neutral",
+        enum: ["positive", "negative", "general"],
+        default: "general",
     },
     title: {
         type: String,
