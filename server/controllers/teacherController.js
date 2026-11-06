@@ -11,12 +11,7 @@ import { Notification } from "../models/notification.js";
 import { SupervisorRequest } from "../models/supervisorRequest.js"
 import {sendEmail} from '../services/emailService.js'
 import { generateRequestAcceptedTemplate, generateRequestRejectedTemplate } from "../utils/emailTemplates.js"
-import {
-  acceptRequest as acceptRequestService,
-  rejectRequest as rejectRequestService,
-} from "../services/requestServices.js";
-
-
+ 
 export const getTeacherDashboardStats = asyncHandler(
   async (req, res, next) => {
     const teacherId = req.user._id;
@@ -102,8 +97,6 @@ res.status(200).json({
 
 });
 
- 
- 
  
 export const acceptRequest = asyncHandler(async (req, res, next) => {
   const { requestId } = req.params;
@@ -327,5 +320,84 @@ res.status(200).json({
 });
 
  
-   
+export const getFiles = asyncHandler(async (req, res, next) => {
+  const teacherId = req.user._id;
+
+  const projects = await projectServices.getProjectsBySupervisor(teacherId);
+
+  const allFiles = projects.flatMap((project) =>
+    (project.files || []).map((file) => {
+      const fileData = file.toObject
+        ? file.toObject()
+        : file;
+
+      return {
+        ...fileData,
+        fileId: fileData._id?.toString(),
+        projectId: project._id.toString(),
+        projectTitle: project.title,
+        studentName: project.student?.name,
+        studentEmail: project.student?.email,
+      };
+    })
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Files fetched successfully",
+    data: {
+      files: allFiles,
+      total: allFiles.length,
+    },
+  });
+});
+
  
+
+
+export const downloadFile = asyncHandler(async (req, res, next) => {
+  const { projectId, fileId } = req.params;
+  const supervisorId = req.user._id;
+
+  // 1. Validate request parameters
+  if (!projectId || !fileId) {
+    return next(
+      new ErrorHandler("Project ID and File ID are required", 400)
+    );
+  }
+
+  // 2. Find project
+  const project = await projectServices.getProjectById(projectId);
+
+  if (!project) {
+    return next(new ErrorHandler("Project not found", 404));
+  }
+
+  // 3. Verify supervisor authorization
+  const assignedSupervisorId =
+    project.supervisor?._id || project.supervisor;
+
+  if (
+    !assignedSupervisorId ||
+    assignedSupervisorId.toString() !== supervisorId.toString()
+  ) {
+    return next(
+      new ErrorHandler(403,"Not authorized to download this file" )
+    );
+  }
+
+  // 4. Find requested file inside the project
+  const file = project.files.id(fileId);
+
+  if (!file) {
+    return next(new ErrorHandler("File not found", 404));
+  }
+
+  // 5. Download file
+  return await fileServices.streamDownload(
+    file.fileUrl,
+    res,
+    file.originalName
+  );
+});
+

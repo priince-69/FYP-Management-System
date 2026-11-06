@@ -10,6 +10,8 @@ import {
   addFeedback,
   markComplete,
   getAssignedStudents,
+  downloadFile,
+  getFiles,
 } from "../controllers/teacherController.js";
 
 import {
@@ -66,6 +68,21 @@ router.get(
   isAuthorized("teacher"),
   getAssignedStudents
 );
+
+router.get(
+  "/download/:projectId/:fileId",
+  isAuthenticated,
+  isAuthorized("teacher"),
+  downloadFile
+);
+router.get(
+  "/files",
+  isAuthenticated,
+  isAuthorized("teacher"),
+  getFiles
+);
+
+
 
 
 

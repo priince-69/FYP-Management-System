@@ -73,7 +73,6 @@ export const acceptRequests = createAsyncThunk(
 );
 
 
-
 export const rejectRequest = createAsyncThunk(
   "rejectRequest",
   async (requestId, thunkAPI) => {
@@ -97,6 +96,7 @@ export const rejectRequest = createAsyncThunk(
   }
 );
 
+
 export const markComplete = createAsyncThunk(
   "markComplete",
   async (projectId, thunkAPI) => {
@@ -119,6 +119,54 @@ export const markComplete = createAsyncThunk(
     }
   }
 );
+
+
+export const downloadTeacherFile = createAsyncThunk(
+  "downloadTeacherFile",
+  async ({ projectId, fileId }, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get(
+        `/teacher/download/${projectId}/${fileId}`,
+        {
+          responseType: "blob",
+        }
+      );
+
+      return {
+        blob: res.data,
+        projectId,
+        fileId,
+      };
+    } catch (error) {
+        toast.error(
+        error.response?.data?.message || "Failed to download file"
+      );
+
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.message
+      );
+    }
+  }
+);
+
+
+ export const getFiles = createAsyncThunk(
+  "getTeacherFiles",
+  async (_, thunkAPI) => {
+    try {
+      const res = await axiosInstance.get("/teacher/files");
+
+      return res.data?.data?.files || res.data.data;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to fetch teacher files"
+      );
+
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
+    }
+  }
+);
+
 
 
 export const addFeedback = createAsyncThunk(
@@ -191,6 +239,9 @@ const teacherSlice = createSlice({
     builder.addCase(getAssignedStudents.pending, (state, action) => {
       state.loading = true;
       state.error = null;
+    });
+    builder.addCase(getFiles.fulfilled, (state, action) => {
+       state.files = action.payload?.files || action.payload || []
     });
 
     builder.addCase(getAssignedStudents.fulfilled, (state, action) => {

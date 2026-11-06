@@ -1,4 +1,4 @@
-// import Project from "../models/project.js"
+ 
 import { Project } from "../models/project.js"
 
 import ErrorHandler from "../middlewares/error.js";
@@ -45,15 +45,6 @@ export const addFilesToProject = async (projectId, files) => {
     return project;
 }
 
- export const getAllProjects = async () => {
-    const projects = await Project.find()
-        .populate("student", "name email")
-        .populate("supervisor", "name email")
-        .sort({ createdAt: -1 });
-
-    return projects;
-};
-
 
 export const markComplete = async (projectId) => {
   const project = await Project.findByIdAndUpdate(
@@ -61,9 +52,9 @@ export const markComplete = async (projectId) => {
     { status: "completed" },
     { new: true, runValidators: true }
   )
-    .populate("student", "name email")
-    .populate("supervisor", "name email");
-
+  .populate("student", "name email")
+  .populate("supervisor", "name email");
+  
   if (!project) {
     throw new ErrorHandler("Project not found", 404);
   }
@@ -78,7 +69,7 @@ export const addFeedback = async (
   type
 ) => {
   const project = await Project.findById(projectId);
-
+  
   if (!project) {
     throw new ErrorHandler("Project not found", 404);
   }
@@ -89,10 +80,32 @@ export const addFeedback = async (
     title,
     type,
   });
-
-
- 
+  
+  
+  
   await project.save();
   const latestFeedback = project.feedback[project.feedback.length-1];
   return {project, latestFeedback};
 };
+
+
+
+ 
+export const getProjectsBySupervisor = async (supervisorId) => {
+  return await Project.find({ supervisor: supervisorId })
+    .populate("student", "name email")
+    .populate("supervisor", "name email")
+    .sort({ createdAt: -1 });
+};
+
+
+ 
+ export const getAllProjects = async () => {
+    const projects = await Project.find()
+        .populate("student", "name email")
+        .populate("supervisor", "name email")
+        .sort({ createdAt: -1 });
+
+    return projects;
+};
+ 
