@@ -21,10 +21,9 @@ const StudentDashboard = () => {
   const supervisorName = dashboardStats?.supervisorName || "Not Assigned";
   const upcomingDeadlines = dashboardStats?.upcomingDeadlines || [];
   const topNotifications = dashboardStats?.topNotifications || [];
-  const feedbackList = dashboardStats?.feedbackList?.slice(-2).reverse() || [];
+  const feedbackList = dashboardStats?.feedbackNotifications?.slice(-2).reverse() || [];
 
-  // const feedbackList =
-  // dashboardStats?.feedbackNotifications?.slice(-2).reverse() || [];
+   
 
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
