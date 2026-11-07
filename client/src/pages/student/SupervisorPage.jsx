@@ -63,7 +63,6 @@ const SupervisorPage = () => {
     setShowRequestModal(true);
   };
 
-
   // const submitRequest = () => {
   //   console.log("Submitting request to supervisor:", selectedSupervisor);
   //   if (!selectedSupervisor) return;
@@ -78,39 +77,36 @@ const SupervisorPage = () => {
   //   }
   // };
 
-
   const submitRequest = async () => {
-  if (!selectedSupervisor) return;
+    if (!selectedSupervisor) return;
 
-  const message = requestMessage.trim();
+    const message = requestMessage.trim();
 
-  if (!message) return;
+    if (!message) return;
 
-  try {
-    await dispatch(
-      requestSupervisor({
-        teacherId: selectedSupervisor._id,
-        message,
-      })
-    ).unwrap();
+    try {
+      await dispatch(
+        requestSupervisor({
+          teacherId: selectedSupervisor._id,
+          message,
+        }),
+      ).unwrap();
 
-    toast.success("Supervisor request submitted successfully!");
+      toast.success("Supervisor request submitted successfully!");
 
-    setShowRequestModal(false);
-    setSelectedSupervisor(null);
-    setRequestMessage("");
+      setShowRequestModal(false);
+      setSelectedSupervisor(null);
+      setRequestMessage("");
+    } catch (error) {
+      toast.error(
+        typeof error === "string"
+          ? error
+          : error?.message || "Failed to send supervisor request.",
+      );
 
-  } catch (error) {
-    toast.error(
-      typeof error === "string"
-        ? error
-        : error?.message || "Failed to send supervisor request."
-    );
-
-    console.error("Supervisor request failed:", error);
-  }
-};
-
+      console.error("Supervisor request failed:", error);
+    }
+  };
 
   return (
     <>
@@ -203,7 +199,7 @@ const SupervisorPage = () => {
                     </label>
                     <div className="mt-1">
                       <span
-                        className={`inline-flex items-center px-3 py-1 rounded-full font-medium capitalize text-sm ${project.status === "approved" ? "bg-green-100 text-green-800 " : project.status === "pending" ? "bg-yellow-100 text-yellow-800" : project.status === "rejected" ? "bg-red-100 text-red-800 " : "bg-gray-100 text-gray-800"} `}
+                        className={`inline-flex items-center px-3 py-1 rounded-full font-medium capitalize text-sm ${project.status === "approved" ? "bg-green-100 text-green-800 " : project.status === "pending" ? "bg-yellow-100 text-yellow-800" : project.status === "rejected" ? "bg-red-100 text-red-800 "  : project.status === "completed" ? "bg-blue-100 text-blue-800 ": "bg-gray-100 text-gray-800"} `}
                       >
                         {project?.status || "Invalid"}
                       </span>
@@ -334,16 +330,14 @@ const SupervisorPage = () => {
                 })}
             </div> */}
 
-            
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
-  {Array.isArray(supervisors) && supervisors.length > 0 ? (
-    supervisors.map((sup) => (
-      <div
-        key={sup._id}
-        className="border border-slate-200 rounded-lg p-4 hover:shadow-md transition-shadow"
-      >
-
-        {/* <div className="flex items-center space-x-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+              {Array.isArray(supervisors) && supervisors.length > 0 ? (
+                supervisors.map((sup) => (
+                  <div
+                    key={sup._id}
+                    className="border border-slate-200 rounded-lg p-4 hover:shadow-md transition-shadow"
+                  >
+                    {/* <div className="flex items-center space-x-3 mb-3">
           <div className="w-12 h-12 bg-slate-300 rounded-full flex items-center justify-center">
             <span className="text-sm font-bold text-slate-600">
               {sup.name || "Anonymous"}
@@ -362,62 +356,58 @@ const SupervisorPage = () => {
 
         </div> */}
 
-        <div className="flex min-w-0 items-center gap-4 mb-3">
-  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-300 text-sm font-bold text-slate-600">
-    {sup.name?.charAt(0).toUpperCase() || "A"}
-  </div>
+                    <div className="flex min-w-0 items-center gap-4 mb-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-300 text-sm font-bold text-slate-600">
+                        {sup.name?.charAt(0).toUpperCase() || "A"}
+                      </div>
 
-  <div className="min-w-0 flex-1">
-    <h4 className="break-words font-medium text-slate-800">
-      {sup.name || "Unnamed supervisor"}
-    </h4>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="break-words font-medium text-slate-800">
+                          {sup.name || "Unnamed supervisor"}
+                        </h4>
 
-    <p className="break-words text-sm text-slate-600">
-      {sup.department || "Department not specified"}
-    </p>
-  </div>
-</div>
+                        <p className="break-words text-sm text-slate-600">
+                          {sup.department || "Department not specified"}
+                        </p>
+                      </div>
+                    </div>
 
+                    <div className="space-y-2 mb-4">
+                      <div>
+                        <label className="text-xs font-medium text-slate-500">
+                          Email
+                        </label>
+                        <p className="text-sm text-slate-700">
+                          {sup.email || "-"}
+                        </p>
+                      </div>
 
-        <div className="space-y-2 mb-4">
-          <div>
-            <label className="text-xs font-medium text-slate-500">
-              Email
-            </label>
-            <p className="text-sm text-slate-700">
-              {sup.email || "-"}
-            </p>
-          </div>
+                      <div>
+                        <label className="text-xs font-medium text-slate-500">
+                          Expertise
+                        </label>
+                        <p className="text-sm text-slate-700">
+                          {Array.isArray(sup.expertise)
+                            ? sup.expertise.join(", ") || "-"
+                            : sup.expertise || "-"}
+                        </p>
+                      </div>
+                    </div>
 
-          <div>
-            <label className="text-xs font-medium text-slate-500">
-              Expertise
-            </label>
-            <p className="text-sm text-slate-700">
-              {Array.isArray(sup.expertise)
-                ? sup.expertise.join(", ") || "-"
-                : sup.expertise || "-"}
-            </p>
-          </div>
-        </div>
-
-        <button
-          onClick={() => handleOpenRequest(sup)}
-          className="btn-primary w-full"
-        >
-          Request Supervisor
-        </button>
-      </div>
-    ))
-  ) : (
-    <p className="col-span-full py-6 text-center text-slate-500">
-      No supervisors are available right now.
-    </p>
-  )}
-</div>
-
-
-
+                    <button
+                      onClick={() => handleOpenRequest(sup)}
+                      className="btn-primary w-full"
+                    >
+                      Request Supervisor
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <p className="col-span-full py-6 text-center text-slate-500">
+                  No supervisors are available right now.
+                </p>
+              )}
+            </div>
           </div>
         )}
 
@@ -463,14 +453,21 @@ const SupervisorPage = () => {
                   </div>
 
                   <div className="flex justify-end space-x-3 pt-4 border-t border-slate-200">
-                    <button onClick={()=>{
-                      setShowRequestModal(false);
-                      setSelectedSupervisor(null);
-                      setRequestMessage("");
-                    }} className="btn-outline">
+                    <button
+                      onClick={() => {
+                        setShowRequestModal(false);
+                        setSelectedSupervisor(null);
+                        setRequestMessage("");
+                      }}
+                      className="btn-outline"
+                    >
                       Cancel
                     </button>
-                    <button onClick={submitRequest} className="btn-primary" disabled={!requestMessage.trim()}>
+                    <button
+                      onClick={submitRequest}
+                      className="btn-primary"
+                      disabled={!requestMessage.trim()}
+                    >
                       Send Request
                     </button>
                   </div>
