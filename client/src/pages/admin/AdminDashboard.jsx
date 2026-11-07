@@ -38,9 +38,7 @@ const AdminDashboard = () => {
 
   const { stats, projects } = useSelector((state) => state.admin);
 
-  // const {  } = useSelector((state) => state.project);
-
-  const { notifications } = useSelector((state) => state.notification.list);
+  const notifications  = useSelector((state) => state.notification.list);
 
   const dispatch = useDispatch();
 
@@ -79,17 +77,7 @@ const AdminDashboard = () => {
     );
   }, [projects]);
 
-  // const files = useMemo(() => {
-  //   return (projects || []).flatMap((p) =>
-  //     (p.files || []).map((f) => ({
-  //       projectId: p._id,
-  //       originalName: f.originalName,
-  //       uploadedAt: f.uploadedAt,
-  //       projectTitle: p.title,
-  //       studentName: p.student?.name,
-  //     })),
-  //   );
-  // }, [projects]);
+ 
 
   const filteredFiles = files.filter(
     (f) =>
@@ -159,7 +147,7 @@ const AdminDashboard = () => {
       return "bg-orange-500";
 
     if (p === "high") return "bg-red-500";
-    if (p === "medium") return "bg-yellow-500";
+    if (p === "medium") return "bg-yellow-300";
     if (p === "low") return "bg-slate-400";
 
     // Type-based fallback
@@ -410,7 +398,7 @@ const AdminDashboard = () => {
 
                       <div className="mt-1 flex items-center gap-2">
                         <span
-                          className={`px-2 py-0.5 rounded text-sm font-medium ${getBadgeClasses(
+                          className={`capitalize px-2 py-0.5 rounded text-sm font-medium ${getBadgeClasses(
                             "type",
                             String(n.type),
                           )}`}
@@ -419,7 +407,7 @@ const AdminDashboard = () => {
                         </span>
 
                         <span
-                          className={`px-2 py-0.5 rounded text-sm font-medium`}
+                          className={`px-2 py-0.5 rounded text-sm font-medium capitalize ${getBulletColor(n.type, n.priority)} `}
                         >
                           Priority: {n.priority}
                         </span>
