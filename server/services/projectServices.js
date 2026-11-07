@@ -88,8 +88,6 @@ export const addFeedback = async (
   return {project, latestFeedback};
 };
 
-
-
  
 export const getProjectsBySupervisor = async (supervisorId) => {
   return await Project.find({ supervisor: supervisorId })
@@ -99,7 +97,6 @@ export const getProjectsBySupervisor = async (supervisorId) => {
 };
 
 
- 
  export const getAllProjects = async () => {
     const projects = await Project.find()
         .populate("student", "name email")
@@ -109,3 +106,22 @@ export const getProjectsBySupervisor = async (supervisorId) => {
     return projects;
 };
  
+
+export const updateProject = async (id, updatedData) => {
+  const project = await Project.findByIdAndUpdate(
+    id,
+    updatedData,
+    {
+      new: true,
+      runValidators: true,
+    }
+  )
+    .populate("student", "name email")
+    .populate("supervisor", "name email");
+
+  if (!project) {
+    throw new ErrorHandler("Project not found", 404);
+  }
+
+  return project;
+};

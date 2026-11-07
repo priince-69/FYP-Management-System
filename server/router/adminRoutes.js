@@ -9,7 +9,9 @@ import {
     getAllUsers,
     getAllProjects,
     getDashboardStats,
-    assignSupervisor
+    assignSupervisor,
+    getProject,
+    updateProjectStatus
 } from "../controllers/adminController.js";
 import { isAuthenticated, isAuthorized } from "../middlewares/authMiddleware.js";
 
@@ -32,6 +34,13 @@ router.get("/projects",isAuthenticated,isAuthorized("admin"),getAllProjects)
 router.get("/fetch-dashboard-stats", isAuthenticated, isAuthorized("admin"), getDashboardStats )
 
 router.get("/users",isAuthenticated,isAuthorized("admin"),getAllUsers)
-router.get("/assign-supervisor",isAuthenticated,isAuthorized("admin"),assignSupervisor)
+router.post("/assign-supervisor",isAuthenticated,isAuthorized("admin"),assignSupervisor)
+
+
+router.get("/project/:id",isAuthenticated,isAuthorized("admin"),getProject)
+router.put("/project/:id",isAuthenticated,isAuthorized("admin"),updateProjectStatus)
+ 
+
+
 
 export default router;

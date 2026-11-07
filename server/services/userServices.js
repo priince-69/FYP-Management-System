@@ -63,27 +63,67 @@ export const getAllUsers = async () => {
 };
 
 
+// export const assignSupervisorDirectly = async (studentId, supervisorId) => {
+//   const student = await User.findOne({
+//     _id: studentId,
+//     role: "student",
+//   });
+
+//   const supervisor = await User.findOne({
+//     _id: supervisorId,
+//     role: "Teacher",
+//   });
+
+//   if (!student || !supervisor) {
+//     throw new Error("Student or Supervisor not found");
+//   }
+
+//   if (!supervisor.hasCapacity()) {
+//     throw new Error("Student or Supervisor not found");
+//   }
+
+//   student.supervisor = supervisorId;
+//   supervisor.assignedStudents.push(studentId);
+
+//   await Promise.all([
+//     student.save(),
+//     supervisor.save(),
+//   ]);
+
+//   return { student, supervisor };
+// };
+
+
+
 export const assignSupervisorDirectly = async (studentId, supervisorId) => {
   const student = await User.findOne({
     _id: studentId,
-    role: "Student",
+    role: "student",
   });
+
+  if (!student) {
+    throw new Error("Student not found");
+  }
 
   const supervisor = await User.findOne({
     _id: supervisorId,
-    role: "Teacher",
+    role: "teacher",
   });
 
-  if (!student || !supervisor) {
-    throw new Error("Student or Supervisor not found");
+  if (!supervisor) {
+    throw new Error("Supervisor not found");
+  }
+
+  if (student.supervisor) {
+    throw new Error("Student already has a supervisor");
   }
 
   if (!supervisor.hasCapacity()) {
-    throw new Error("Student or Supervisor not found");
+    throw new Error("Supervisor has reached maximum capacity");
   }
 
-  student.supervisor = supervisorId;
-  supervisor.assignedStudents.push(studentId);
+  student.supervisor = supervisor._id;
+  supervisor.assignedStudents.push(student._id);
 
   await Promise.all([
     student.save(),

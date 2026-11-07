@@ -177,68 +177,198 @@ export const getDashboardStats = asyncHandler(async (req, res, next) => {
 
 
 
+// export const assignSupervisor = asyncHandler(async (req, res, next) => {
+//     const { studentId, supervisorId } = req.body;
+
+//     if (!studentId || !supervisorId) {
+//         return next(
+//             new ErrorHandler("Student ID and Supervisor ID are required", 400)
+//         );
+//     }
+
+//     const project = await Project.findOne({ student: studentId });
+
+//     if (!project) {
+//         return next(new ErrorHandler("Project not found", 404));
+//     }
+
+//     if (project.supervisor !== null) {
+//         return next(new ErrorHandler("Supervisor already assigned", 400));
+//     }
+
+//     if (project.status !== "approved") {
+//         return next(new ErrorHandler("Project not approved yet", 400));
+//     } else if (
+//         project.status === "pending" ||
+//         project.status === "rejected"
+//     ) {
+//         return next(
+//             new ErrorHandler("Project is in pending state or rejected", 400)
+//         );
+//     }
+
+
+
+
+//     const { student, supervisor } =
+//         await userServices.assignSupervisorDirectly(
+//             studentId,
+//             supervisorId
+//         );
+
+//     project.supervisor = supervisor;
+//     await project.save();
+
+//     await notificationServices.notifyUser(
+//         studentId,
+//         `You have been assigned a supervisor ${supervisor.name}.`,
+//         "approval",
+//         "/students/status",
+//         "low"
+//     );
+
+//     await notificationServices.notifyUser(
+//         supervisorId,
+//         `The student ${student.name} has been officially assigned to you for FYP supervision.`,
+//         "general",
+//         "/teachers/status",
+//         "low"
+//     );
+
+//     res.status(200).json({
+//         success:true,
+//         message:"Supervisor assigned",
+//         data: {student, supervisor},
+//     })
+
+// });
+
+
+
 export const assignSupervisor = asyncHandler(async (req, res, next) => {
-    const { studentId, supervisorId } = req.body;
+  const { studentId, supervisorId } = req.body;
 
-    if (!studentId || !supervisorId) {
-        return next(
-            new ErrorHandler("Student ID and Supervisor ID are required", 400)
-        );
-    }
-
-    const project = await Project.findOne({ student: studentId });
-
-    if (!project) {
-        return next(new ErrorHandler("Project not found", 404));
-    }
-
-    if (project.supervisor !== null) {
-        return next(new ErrorHandler("Supervisor already assigned", 400));
-    }
-
-    if (project.status !== "approved") {
-        return next(new ErrorHandler("Project not approved yet", 400));
-    } else if (
-        project.status === "pending" ||
-        project.status === "rejected"
-    ) {
-        return next(
-            new ErrorHandler("Project is in pending state or rejected", 400)
-        );
-    }
-
-
-
-
-    const { student, supervisor } =
-        await userServices.assignSupervisorDirectly(
-            studentId,
-            supervisorId
-        );
-
-    project.supervisor = supervisor;
-    await project.save();
-
-    await notificationServices.notifyUser(
-        studentId,
-        `You have been assigned a supervisor ${supervisor.name}.`,
-        "approval",
-        "/students/status",
-        "low"
+  if (!studentId || !supervisorId) {
+    return next(
+      new ErrorHandler(400, "Student ID and Supervisor ID are required")
     );
+  }
 
-    await notificationServices.notifyUser(
-        supervisorId,
-        `The student ${student.name} has been officially assigned to you for FYP supervision.`,
-        "general",
-        "/teachers/status",
-        "low"
+  const project = await Project.findOne({ student: studentId });
+
+  if (!project) {
+    return next(new ErrorHandler(404, "Project not found"));
+  }
+
+  if (project.supervisor) {
+    return next(new ErrorHandler(400, "Supervisor already assigned"));
+  }
+
+  if (project.status !== "approved") {
+    return next(new ErrorHandler(400, "Project must be approved first"));
+  }
+
+  const { student, supervisor } =
+    await userServices.assignSupervisorDirectly(studentId, supervisorId);
+
+  project.supervisor = supervisor._id;
+  await project.save();
+
+  await Promise.all([
+    notificationServices.notifyUser(
+      student._id,
+      `You have been assigned supervisor ${supervisor.name}.`,
+      "approval",
+      "/students/status",
+      "low"
+    ),
+    notificationServices.notifyUser(
+      supervisor._id,
+      `Student ${student.name} has been assigned to you.`,
+      "general",
+      "/teachers/status",
+      "low"
+    ),
+  ]);
+
+  return res.status(200).json({
+    success: true,
+    message: "Supervisor assigned successfully",
+    data: { student, supervisor, project },
+  });
+});
+
+
+export const getProject = asyncHandler(async (req, res, next) => {
+  const { id } = req.params;
+
+  const project = await projectServices.getProjectById(id);
+
+  if (!project) {
+    return next(new ErrorHandler("Project not found", 404));
+  }
+
+  const user = req.user;
+  const userRole = (user.role || "").toLowerCase();
+  const userId = user._id?.toString() || user.id;
+
+  const hasAccess =
+    userRole === "admin" ||
+    project.student._id.toString() === userId ||
+    (project.supervisor &&
+      project.supervisor._id.toString() === userId);
+
+  if (!hasAccess) {
+    return next(
+      new ErrorHandler(
+        "Not authorized to download files from this project",
+        403
+      )
     );
+  }
 
-    res.status(200).json({
-        success:true,
-        message:"Supervisor assigned",
-        data: {student, supervisor},
-    })
+  return res.status(200).json({
+    success:true,
+    data:{project},
+  })
+
 
 });
+
+
+export const updateProjectStatus = asyncHandler(async (req, res, next) => {
+  const { id } = req.params;
+  const updatedData = req.body;
+  const user = req.user;
+
+  const project = await projectServices.getProjectById(id);
+
+  if (!project) {
+    return next(new ErrorHandler("Project not found", 404));
+  }
+
+  const userRole = (user.role || "").toLowerCase();
+  const userId = user._id?.toString() || user.id;
+
+  const hasAccess =
+    userRole === "admin" ||
+    project.student._id.toString() === userId ||
+    (project.supervisor &&
+      project.supervisor._id.toString() === userId);
+
+  if (!hasAccess) {
+    return next(
+      new ErrorHandler("Not authorized to update project status", 403)
+    );
+  }
+
+  const updatedProject = await projectServices.updateProject(id, updatedData);
+
+  return res.status(200).json({
+    success: true,
+    message: "Project status updated successfully",
+    data: { project: updatedProject },
+  });
+});
+
+
