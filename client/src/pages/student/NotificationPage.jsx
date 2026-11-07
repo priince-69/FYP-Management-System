@@ -78,21 +78,41 @@ const NotificationPage = () => {
     }
   };
 
+  // const formatDate = (dateStr) => {
+  //   const date = new Date(dateStr);
+  //   const now = new Date();
+
+  //   const diffTime = Math.abs(now - date);
+  //   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  //   if (diffDays === 1) {
+  //     return "yesterday";
+  //   } else if (diffDays <= 7) {
+  //     return `${diffDays} days ago`;
+  //   } else {
+  //     return date.toLocaleDateString();
+  //   }
+  // };
+
+
   const formatDate = (dateStr) => {
-    const date = new Date(dateStr);
-    const now = new Date();
+  const date = new Date(dateStr);
+  const now = new Date();
 
-    const diffTime = Math.abs(now - date);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const diffMs = now - date;
+  const diffMinutes = Math.floor(diffMs / (1000 * 60));
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-    if (diffDays === 1) {
-      return "yesterday";
-    } else if (diffDays <= 7) {
-      return `${diffDays} days ago`;
-    } else {
-      return date.toLocaleDateString();
-    }
-  };
+  if (diffMinutes < 1) return "Just now";
+  if (diffMinutes < 60) return `${diffMinutes} min ago`;
+  if (diffHours < 24) return `${diffHours} hrs ago`;
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays <= 7) return `${diffDays} days ago`;
+
+  return date.toLocaleDateString();
+};
+
 
   const stats = [
     {
