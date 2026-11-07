@@ -255,11 +255,11 @@ const StudentDashboard = () => {
                         {deadline.title}
                       </p>
                       <p className="text-sm text-slate-500">
-                        {formatDate(deadline.dueDate)}
+                        {formatDate(deadline.deadline)}
                       </p>
                     </div>
 
-                    <div className={`badge badge-pending`}>upcoming</div>
+                    <div className={`badge badge-pending capitalize font-bold`}>upcoming</div>
                   </div>
                 ))}
               </div>

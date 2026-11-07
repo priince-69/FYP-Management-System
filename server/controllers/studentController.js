@@ -9,28 +9,7 @@ import { Notification } from "../models/notification.js";
 import * as requestServices from "../services/requestServices.js";
 import * as notificationServices from "../services/notificationServices.js";
 
-
-// export const getStudentProject = asyncHandler(async (req, res, next) => {
-//     const studentId = req.user._id;
-
-//     const project = await projectServices.getProjectByStudent(studentId);
-
-//     if (!project) {
-
-//         return res.status(200).json({
-//             success: true,
-//             data: { project: null },
-//             message: "No project found for this student"
-//         })
-//     }
-//     return res.status(200).json({
-//         success: true,
-//         data: { project },
-//         message: "Project retrieved successfully"
-//     })
-
-// })
-
+ 
 export const getStudentProject = asyncHandler(
   async (req, res, next) => {
     const studentId = req.user._id;
@@ -50,8 +29,6 @@ export const getStudentProject = asyncHandler(
     });
   }
 );
-
-
 
 
 export const submitProposal = asyncHandler(async (req, res, next) => {
@@ -199,18 +176,6 @@ export const uploadFiles = asyncHandler(async (req, res, next) => {
         message: "Files uploaded successfully"
     })
 })
-
-
-// export const getAvailableSupervisors = asyncHandler(async (req, res, next) => {
-
-//     const supervisors = await User.find({ role: "Teacher" }).select("name email department expertise").lean();
-
-//     res.status(200).json({
-//         success: true,
-//         data: { supervisors },
-//         message: "Available supervisors retrieved successfully"
-//     })
-// })
 
 
 
@@ -432,7 +397,7 @@ export const getDashboardStats = asyncHandler(async(req, res, next)=>{
 
   const now = new Date();
 
-  const upcomingDeadlines = await Project.find({student: studentId, deadline: {$gt: now}}).select("title deadline").sort({deadline: 1}).limit(3) .lean();
+  const upcomingDeadlines = await Project.find({student: studentId, deadline: {$gt: now}}).select("title description deadline").sort({deadline: 1}).limit(3) .lean();
 
   const topNotifications = await Notification.find({student: studentId}).populate("user", "name email department expertise").sort({createdAt: -1}).limit(3).lean();
 
@@ -481,30 +446,6 @@ export const getFeedback = asyncHandler(async (req, res, next) => {
     data: { feedback: sortedFeedback },
   });
 });
-
-
-// export const downloadFile = asyncHandler(async (req, res, next) => {
-//   const { projectId, fileId } = req.params;
-//   const studentId = req.user._id;
-
-//   const project = await projectServices.getProjectById(projectId);
-
-//    if (!project ) {
-//     return next(new ErrorHandler("Project not found", 404));
-//    }
-
-//    if (project.student.toString() !== studentId.toString()) {
-//     return next(new ErrorHandler("Not authorized to download file for this project", 403));
-//    }
-  
-//    const file = project.files.id(fileId);
-//    if (!file) {
-//      return next(new ErrorHandler("File not found", 404));
-//    }
-//    fileServices.streamDownload(file.fileUrl, res, file.originalName)
-   
-// })
-
 
 
 export const downloadFile = asyncHandler(async (req, res, next) => {
