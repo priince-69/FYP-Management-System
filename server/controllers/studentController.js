@@ -371,7 +371,12 @@ export const getDashboardStats = asyncHandler(async(req, res, next)=>{
 
   const upcomingDeadlines = await Project.find({student: studentId, deadline: {$gt: now}}).select("title description deadline").sort({deadline: 1}).limit(3) .lean();
 
-  const topNotifications = await Notification.find({student: studentId}).populate("user", "name email department expertise").sort({createdAt: -1}).limit(3).lean();
+  const topNotifications = await Notification.find({
+  user: studentId,
+})
+  .sort({ createdAt: -1 })
+  .limit(3)
+  .lean();
 
   const feedbackNotifications = project?.feedback && project?.feedback.length > 0 ? project.feedback.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 2) : [];
 
