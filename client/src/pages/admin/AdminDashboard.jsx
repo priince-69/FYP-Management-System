@@ -12,6 +12,11 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import AddStudent from "../../components/modal/AddStudent";
 import AddTeacher from "../../components/modal/AddTeacher";
+import {
+  toggleStudentModal,
+  toggleTeacherModal,
+} from "../../store/slices/popupSlice";
+
 import { toast } from "react-toastify";
 import {
   getAllProjects,
