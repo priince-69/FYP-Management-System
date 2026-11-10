@@ -119,11 +119,18 @@ const notificationSlice = createSlice({
 
 
     builder.addCase(markAllAsRead.fulfilled, (state) => {
-      state.list = state.list.map((n) => ({
-        ...n,
-        isRead: true,
-      }));
-    });
+  const newlyReadCount = state.list.filter(
+    (notification) => !notification.isRead
+  ).length;
+
+  state.list = state.list.map((notification) => ({
+    ...notification,
+    isRead: true,
+  }));
+
+  state.unreadCount = 0;
+  state.readCount += newlyReadCount;
+});
 
     builder.addCase(deleteNotification.fulfilled, (state, action) => {
       const removed = state.list.find(

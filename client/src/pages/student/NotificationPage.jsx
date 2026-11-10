@@ -78,22 +78,8 @@ const NotificationPage = () => {
     }
   };
 
-  // const formatDate = (dateStr) => {
-  //   const date = new Date(dateStr);
-  //   const now = new Date();
 
-  //   const diffTime = Math.abs(now - date);
-  //   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-  //   if (diffDays === 1) {
-  //     return "yesterday";
-  //   } else if (diffDays <= 7) {
-  //     return `${diffDays} days ago`;
-  //   } else {
-  //     return date.toLocaleDateString();
-  //   }
-  // };
-
+ 
 
   const formatDate = (dateStr) => {
   const date = new Date(dateStr);
@@ -228,12 +214,12 @@ const NotificationPage = () => {
                       : "bg-white hover:bg-slate-50"
                   }`}
                 >
-                  <div className="flex items-center space-x-4">
+                   <div className="flex items-start gap-4">
                     <div className="shrink-0 mt-1">
                       {getNotificationIcon(notification.type)}
                     </div>
 
-                    <div className="flex min-w-0">
+                    <div className="flex-1 min-w-0 flex-col">
                       <div className="flex items-center justify-between mb-2">
                         <h3
                           className={`font-medium ${!notification.isRead ? "text-blue-800" : "text-slate-900"}`}
@@ -268,11 +254,25 @@ const NotificationPage = () => {
                       </p>
 
                       <div className="flex items-center justify-between">
-                        <span
-                          className={`badge capitalize ${notification.type === "feedback" ? "bg-blue-100 text-blue-800 " : notification.type === "deadline" ? "bg-red-100 text-red-800" : notification.type === "approval" ? "bg-green-100 text-green-800" : notification.type === "meeting" ? "bg-purple-100 text-purple-800" : "bg-gray-100 text-gray-800"}`}
-                        >
-                          {notification.type}
-                        </span>
+                         <span
+  className={`badge capitalize ${
+    notification.type === "feedback"
+      ? "bg-blue-100 text-blue-800"
+      : notification.type === "general"
+      ? "bg-blue-100 text-blue-800"
+      : notification.type === "deadline"
+      ? "bg-red-100 text-red-800"
+      : notification.type === "approval"
+      ? "bg-green-100 text-green-800"
+      : notification.type === "rejection"
+      ? "bg-red-100 text-red-800"
+      : notification.type === "meeting"
+      ? "bg-purple-100 text-purple-800"
+      : "bg-gray-100 text-gray-800"
+  }`}
+>
+  {notification.type}
+</span>
 
                         <div className="flex items-center space-x-2">
                           {!notification.isRead && (
