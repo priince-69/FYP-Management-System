@@ -31,97 +31,7 @@ const [uploading, setUploading] = useState(false);
     e.target.value = "";
   };
 
-  // const handleUpload = (e) => {
-  //   const activeProject = project;
-
-    // if(!activeProject){
-    //   const action = dispatch(fetchProject())
-    //   if(fetchProject.fulfilled.match(action)){
-    //     activeProject = action.payload?.project || action.payload
-    //   }
-    // }
-
-  //   if (selectedFiles.length === 0) return;
-
-  //   dispatch(uploadFiles({ projectId: project?._id, files: selectedFiles }));
-  //   setSelectedFiles([]);
-  // };
-
-
-//   const handleUpload = async () => {
-//   if (selectedFiles.length === 0) {
-//     toast.warning("Please select at least one file.");
-//     return;
-//   }
-
-//   if (!project?._id) {
-//     toast.error("Project not found. Please refresh and try again.");
-//     return;
-//   }
-
-//   if (!project.supervisor) {
-//     toast.error(
-//       "Not authorized to upload files to this project. Please wait until a supervisor is assigned."
-//     );
-//     return;
-//   }
-
-//   try {
-//     await dispatch(
-//       uploadFiles({
-//         projectId: project._id,
-//         files: selectedFiles,
-//       })
-//     ).unwrap();
-
-//     setSelectedFiles([]);
-//   } catch (error) {
-//     // The Redux thunk already displays the server error.
-//     console.error("Upload failed:", error);
-//   }
-// };
-
   
-// const handleUpload = async () => {
-//   setUploadError("");
-
-//   if (!project?._id) {
-//     const message = "Project not found. Please refresh and try again.";
-//     setUploadError(message);
-//     toast.error(message);
-//     return;
-//   }
-
-//   if (selectedFiles.length === 0) {
-//     toast.warning("Please select at least one file.");
-//     return;
-//   }
-
-//   try {
-//     setUploading(true);
-
-//     await dispatch(
-//       uploadFiles({
-//         projectId: project._id,
-//         files: selectedFiles,
-//       })
-//     ).unwrap();
-
-//     toast.success("Files uploaded successfully!");
-//     setSelectedFiles([]);
-//   } catch (error) {
-//     const message =
-//       typeof error === "string"
-//         ? error
-//         : error?.message || "File upload failed. Please try again.";
-
-//     setUploadError(message);
-//     toast.error(message);
-//   } finally {
-//     setUploading(false);
-//   }
-// };
-
 const handleUpload = async () => {
   if (selectedFiles.length === 0) {
     toast.warning("Please select a file.");
@@ -181,63 +91,47 @@ const handleUpload = async () => {
     return <Icon className={`w-8 h-8 ${color}`} />;
   };
 
-
-  // const handleDownloadFile = async (file) => {
-  //   if (!file?.projectId || !file.fileId) return;
-  
-  //   const res = await dispatch(
-  //     downloadFile({
-  //       projectId: file.projectId,
-  //       fileId: file.fileId,
-  //     })
-  //   );
-  
-  //   if (res.meta.requestStatus !== "fulfilled") return;
-  
-  //   const url = URL.createObjectURL(res.payload.blob);
-  
-  //   const a = Object.assign(document.createElement("a"), {
-  //     href: url,
-  //     download: file.name || "download",
-  //   });
-  
-  //   a.click();
-  //   URL.revokeObjectURL(url);
-  // };
-
-  const handleDownloadFile = async (file) => {
-  if (!project?._id || !file?._id) {
-    toast.error("File information is missing.");
-    return;
-  }
-
+ 
+const handleDownloadFile = async (file) => {
   try {
+    const projectId = project?._id;
+    const fileId = file?._id || file?.fileId;
+
+    if (!projectId || !fileId) {
+      toast.error("Invalid project or file information.");
+      return;
+    }
+
     const result = await dispatch(
-      downloadFile({
-        projectId: project._id,
-        fileId: file._id,
-      })
+      downloadFile({ projectId, fileId })
     ).unwrap();
 
-    const url = URL.createObjectURL(result.blob);
+    if (!(result.blob instanceof Blob) || result.blob.size === 0) {
+      throw new Error("Downloaded file is empty.");
+    }
+
+    const url = window.URL.createObjectURL(result.blob);
 
     const link = document.createElement("a");
     link.href = url;
     link.download = file.originalName || "download";
+    
     document.body.appendChild(link);
-
     link.click();
     link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-
     toast.success("File downloaded successfully!");
+
+    setTimeout(() => {
+      window.URL.revokeObjectURL(url);
+    }, 1000);
+
   } catch (error) {
-    console.error("Download failed:", error);
+    console.error("Download error:", error);
+
     toast.error(
       typeof error === "string"
         ? error
-        : "Failed to download file."
+        : error?.message || "Failed to download file."
     );
   }
 };

@@ -281,22 +281,64 @@ export const  getFeedback = createAsyncThunk(
 );
 
 
+// export const downloadFile = createAsyncThunk(
+//   "downloadFile",
+//   async ({projectId, fileId}, thunkAPI) => {
+//     try {
+//       const res = await axiosInstance.get(`/student/download/${projectId}/${fileId}`,
+//         {
+//           responseType: "blob",
+//         }
+//       );
+//        return {blob: res.data, projectId, fileId};
+//     }catch (error) {
+//       toast.error(error.response?.data?.message || "Failed to download file");
+//       return thunkAPI.rejectWithValue(error.response?.data?.message);
+//     }
+//   },
+// );
+
+
+
+
 export const downloadFile = createAsyncThunk(
   "downloadFile",
-  async ({projectId, fileId}, thunkAPI) => {
+  async ({ projectId, fileId }, thunkAPI) => {
     try {
-      const res = await axiosInstance.get(`/student/download/${projectId}/${fileId}`,
-        {
-          responseType: "blob",
-        }
+      const res = await axiosInstance.get(
+        `/student/download/${projectId}/${fileId}`,
+        { responseType: "blob" }
       );
-       return {blob: res.data, projectId, fileId};
-    }catch (error) {
-      toast.error(error.response?.data?.message || "Failed to download file");
-      return thunkAPI.rejectWithValue(error.response?.data?.message);
+
+      return {
+        blob: res.data,
+        projectId,
+        fileId,
+      };
+    } catch (error) {
+      let message = "Failed to download file";
+
+      const data = error.response?.data;
+
+      if (data instanceof Blob) {
+        try {
+          const errorData = JSON.parse(await data.text());
+          message = errorData.message || message;
+        } catch {
+          // Keep default message
+        }
+      } else {
+        message = data?.message || error.message || message;
+      }
+
+      // Do not display toast here.
+      // Error notification is handled centrally.
+      return thunkAPI.rejectWithValue(message);
     }
-  },
+  }
 );
+
+
 
 const studentSlice = createSlice({
   name: "student",
