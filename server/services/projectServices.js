@@ -1,5 +1,6 @@
  
 import { Project } from "../models/project.js"
+import { uploadToCloudinary } from "./cloudinaryServices.js";
 
 import ErrorHandler from "../middlewares/error.js";
  
@@ -27,23 +28,72 @@ export const getProjectById = async (id) => {
     return project;
 }
 
+//! export const addFilesToProject = async (projectId, files) => {
+//     const project = await Project.findById(projectId);
+//     if (!project) {
+//         throw new Error("Project not found");
+//     }
+
+//     const fileMetaData = files.map(file => ({
+//         fileType: file.mimetype,
+//         fileUrl: file.path,
+//         originalName: file.originalname,
+//         uploadedAt: new Date(),
+//     }));
+
+//     project.files.push(...fileMetaData);
+//     await project.save();
+//     return project;
+// }
+
+
 export const addFilesToProject = async (projectId, files) => {
-    const project = await Project.findById(projectId);
-    if (!project) {
-        throw new Error("Project not found");
+  const project = await Project.findById(projectId);
+
+  if (!project) {
+    throw new ErrorHandler("Project not found", 404);
+  }
+
+  const uploadedFiles = [];
+
+  try {
+    for (const file of files) {
+      const result = await uploadToCloudinary(file);
+
+      uploadedFiles.push({
+        fileType: file.mimetype,
+        fileUrl: result.secure_url,
+        publicId: result.public_id,
+        resourceType: result.resource_type,
+        originalName: file.originalname,
+        fileSize: result.bytes,
+        uploadedAt: new Date(),
+      });
     }
 
-    const fileMetaData = files.map(file => ({
-        fileType: file.mimetype,
-        fileUrl: file.path,
-        originalName: file.originalname,
-        uploadedAt: new Date(),
-    }));
+    project.files.push(...uploadedFiles);
 
-    project.files.push(...fileMetaData);
     await project.save();
+
     return project;
-}
+  } catch (error) {
+    // Remove successfully uploaded files if DB operation fails.
+    const { deleteFromCloudinary } = await import(
+      "./cloudinaryServices.js"
+    );
+
+    await Promise.allSettled(
+      uploadedFiles.map((file) =>
+        deleteFromCloudinary(
+          file.publicId,
+          file.resourceType
+        )
+      )
+    );
+
+    throw error;
+  }
+};
 
 
 export const markComplete = async (projectId) => {

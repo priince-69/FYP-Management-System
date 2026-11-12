@@ -53,24 +53,65 @@ const projectSchema = new mongoose.Schema({
         enum: ["pending", "approved", "rejected", "completed"],
         default: "pending",
     },
-    files: [{
-        fileType: {
-            type: String,
-            required: true,
+    //! files: [{
+    //     fileType: {
+    //         type: String,
+    //         required: true,
+    //     },
+    //     fileUrl: {
+    //         type: String,
+    //         required: true,
+    //     },
+    //     originalName: {
+    //         type: String,
+    //         required: true,
+    //     },
+    //     uploadedAt: {
+    //         type: Date,
+    //         default: Date.now,
+    //     },
+    // }],
+
+
+
+    files: [
+        {
+            fileType: {
+                type: String,
+                required: true,
+            },
+
+            fileUrl: {
+                type: String,
+                required: true,
+            },
+
+            publicId: {
+                type: String,
+                default: null,
+            },
+
+            resourceType: {
+                type: String,
+                default: "raw",
+            },
+
+            originalName: {
+                type: String,
+                required: true,
+            },
+
+            fileSize: {
+                type: Number,
+                default: 0,
+            },
+
+            uploadedAt: {
+                type: Date,
+                default: Date.now,
+            },
         },
-        fileUrl: {
-            type: String,
-            required: true,
-        },
-        originalName: {
-            type: String,
-            required: true,
-        },
-        uploadedAt: {
-            type: Date,
-            default: Date.now,
-        },
-    }],
+    ],
 
     feedback: [
         feedbackSchema

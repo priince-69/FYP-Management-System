@@ -37,15 +37,7 @@ router.post(
   submitProposal,
 );
 
-// router.post(
-//   "/upload/:projectId",
-//   isAuthenticated,
-//   isAuthorized("student"),
-//   upload.array("files", 10),
-//   handleUploadError,
-//   uploadFiles,
-// );
-
+ 
 router.post(
   "/upload/:projectId",
   isAuthenticated,
