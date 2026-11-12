@@ -148,7 +148,7 @@ const AssignedStudents = () => {
   ];
 
   if (loading) {
-    return <Loader className="animate-spin w-16 h-16 items-center justify-center" />;
+    return <Loader className="animate-spin w-16 h-16 " />;
   }
 
   if (error) {
