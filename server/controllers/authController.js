@@ -59,6 +59,8 @@ export const logoutUser = asyncHandler(async (req, res, next) => {
     res.status(200).cookie("token", " ", {
             expires: new Date(Date.now() ), // Cookie expires after 7 days
             httpOnly: true,
+            secure:true,
+            sameSite:"None",
 
     }).json({
             success: true,
