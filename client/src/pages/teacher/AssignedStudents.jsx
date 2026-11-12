@@ -162,7 +162,7 @@ const AssignedStudents = () => {
 if (loading) {
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
-      <Loader className="w-12 h-12 animate-spin text-blue-600" />
+      <Loader className="w-12 h-12 animate-spin text-gray-500" />
     </div>
   );
 }
