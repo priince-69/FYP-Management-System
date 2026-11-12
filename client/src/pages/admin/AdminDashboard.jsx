@@ -95,26 +95,46 @@ const AdminDashboard = () => {
       (f.studentName || "").toLowerCase().includes(reportSearch.toLowerCase()),
   );
 
-  const handleDownload = async (projectId, fileId, name) => {
-    const res = await dispatch(downloadProjectFile({ projectId, fileId })).then(
-      (res) => {
-        const { blob } = res.payload;
+ 
+const handleDownload = async (projectId, fileId, name) => {
+  try {
+    const result = await dispatch(
+      downloadProjectFile({ projectId, fileId })
+    ).unwrap();
 
-        const url = window.URL.createObjectURL(new Blob([blob]));
+    // Never download an invalid response
+    if (!(result?.blob instanceof Blob) || result.blob.size === 0) {
+      throw new Error("Invalid file received from server");
+    }
 
-        const link = document.createElement("a");
-        link.href = url;
+    const url = window.URL.createObjectURL(result.blob);
 
-        link.setAttribute("download", name || "download");
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name || "download";
 
-        document.body.appendChild(link);
-        link.click();
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
 
-        link.parentNode.removeChild(link);
-        window.URL.revokeObjectURL(url);
-      },
+    setTimeout(() => {
+      window.URL.revokeObjectURL(url);
+    }, 1000);
+
+    toast.success("File downloaded successfully!");
+
+  } catch (error) {
+    console.error("Admin download failed:", error);
+
+    toast.error(
+      typeof error === "string"
+        ? error
+        : error.message || "Failed to download file."
     );
-  };
+  }
+};
+
+
 
   const supervisorsBucket = useMemo(() => {
     const map = new Map();
