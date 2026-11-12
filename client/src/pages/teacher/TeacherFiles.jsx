@@ -10,7 +10,7 @@ import {
   List,
 } from "lucide-react";
 import { downloadTeacherFile, getFiles } from "../../store/slices/teacherSlice";
-
+import { toast } from "react-toastify";
 const TeacherFiles = () => {
   const [viewMode, setViewMode] = useState("grid");
   const [filterType, setFilterType] = useState("all");
@@ -47,20 +47,9 @@ const TeacherFiles = () => {
       category = "image";
     }
 
-    // return {
-    //   id: f._id,
-    //   name: f.originalName,
-    //   type: type.toUpperCase(),
-    //   size: f.size || "-",
-    //   student: f.studentName || "-",
-    //   uploadedAt: f.uploadedAt || f.createdAt || new Date().toISOString(),
-    //   category,
-    //   projectId: f.projectId || f.project?._id,
-    //   fileId: f._id,
-    // };
+   
 
-
-    return {
+  return {
   id: f.fileId || f._id,
   name: f.originalName,
   type: type.toUpperCase(),
@@ -131,6 +120,7 @@ const TeacherFiles = () => {
     document.body.appendChild(link);
     link.click();
 
+    toast.success("File downloaded successfully!");
     link.parentNode.removeChild(link);
     window.URL.revokeObjectURL(url);
   };
