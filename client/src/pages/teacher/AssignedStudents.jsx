@@ -147,18 +147,42 @@ const AssignedStudents = () => {
     },
   ];
 
-  if (loading) {
-    return <Loader className="animate-spin w-16 h-16 " />;
-  }
+  // if (loading) {
+  //   return <Loader className="animate-spin w-16 h-16 " />;
+  // }
 
-  if (error) {
-    return (
-      <div className="text-center py-10 text-red-600 font-medium">
-        Error loading students
-      </div>
-    );
-  }
+  // if (error) {
+  //   return (
+  //     <div className="text-center py-10 text-red-600 font-medium">
+  //       Error loading students
+  //     </div>
+  //   );
+  // }
 
+if (loading) {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <Loader className="w-12 h-12 animate-spin text-blue-600" />
+    </div>
+  );
+}
+
+if (error) {
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
+      <p className="text-red-600 font-medium">{error}</p>
+
+      <button
+        onClick={() => dispatch(getAssignedStudents())}
+        className="px-4 py-2 bg-blue-600 text-white rounded-lg"
+      >
+        Retry
+      </button>
+    </div>
+  );
+}
+  
+  
   return (
     <>
       <div className="space-y-6">
